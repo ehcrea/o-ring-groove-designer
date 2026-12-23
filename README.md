@@ -13,6 +13,10 @@ A browser-based tool for designing and checking **O-ring grooves (glands)**. Pic
 
 Seal types: **piston** (radial, male gland), **rod** (radial, female gland), static or dynamic (reciprocating), **face / axial** seals with pressure from inside or outside, **dovetail** grooves that retain the O-ring (doors, lids, vacuum chambers, valve seats) and **boss ports** (AS568 -9xx O-rings of straight-thread tube fittings, with the port and fitting-end dimensions). The groove outline can be a **circle** or a **rectangle with rounded corners**, for face seals (covers, lids, flanges) as well as radial seals in non-round bores. Rounded rectangles use the perimeter 2(L + W) − (8 − 2π)R and check the corner radius at the groove centreline.
 
+**See it work.** An animated cross-section shows *your* gland before assembly, assembled and under pressure, with contact pressure, back-up rings and extrusion drawn in. Gauges show the worst-case range against the guideline zone, and a chart shows how the compression changes with temperature.
+
+**Learn while you design.** A section below the calculator explains six principles with animated figures and *Try it* demos (your own design is kept and one click brings it back), helps to identify a failed O-ring from what it looks like (seven failure modes with causes and remedies), and gives an assembly checklist. Every warning has a *Why?* link to its explanation. Animations respect the *reduce motion* setting.
+
 **13 application examples** (hydraulic cylinder piston and rod, high-pressure valve plug, straight-thread port, round and rectangular covers, bearing cap, vacuum flange, steam, fuel system, dovetail door and valve seat) load complete designs that pass the checks, and a **Help** page explains the steps, the gland terms and how to read the results. ⓘ tooltips explain the less obvious inputs.
 
 Available in **English, German, Dutch, Turkish and Spanish**, in **metric or inch** units, with light and dark themes. It includes a **unit converter** (length with inch fractions, pressure, temperature, force, area and volume), can be installed to a phone's home screen, and every design can be shared as a link.
@@ -58,7 +62,9 @@ The tests check the size and guideline tables against the handbook values, the c
 | `js/calc.js` | Gland calculation, design checks, recommended groove and O-ring suggestion |
 | `js/units.js` | Metric / inch display units and the unit converter |
 | `js/i18n.js` | Translations (EN, DE, NL, TR, ES) |
-| `js/drawing.js` | Cross-section and groove outline drawings (SVG) |
+| `js/drawing.js` | Animated cross-section, groove outline and temperature chart (SVG) |
+| `js/art.js` | Pictograms of the examples and figures of the Learn section (SVG) |
+| `js/learn.js` | Learn section: principles, failure modes, checklist, in all languages |
 | `js/app.js` | User interface |
 
 

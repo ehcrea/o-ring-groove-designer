@@ -31,7 +31,7 @@
   <meta name="twitter:title" content="O-ring-groefontwerp: groefmaten, samendrukking en groefvulling berekenen">
   <meta name="twitter:description" content="Gratis online calculator voor O-ringgroeven bij zuiger-, stang-, vlak-, zwaluwstaart- en boss-afdichtingen: samendrukking, groefvulling, rek, extrusiespleet en materiaalgrenzen, met AS568- en ISO 3601-maten en Parker- / ERIKS-richtlijnen. Metrisch of inch.">
   <meta name="twitter:image" content="https://ehcrea.github.io/o-ring-groove-designer/icons/og-image.png">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"O-Ring Groove Designer","alternateName":"O-ring-groefontwerp: groefmaten, samendrukking en groefvulling berekenen","url":"https://ehcrea.github.io/o-ring-groove-designer/nl/","description":"Gratis online calculator voor O-ringgroeven bij zuiger-, stang-, vlak-, zwaluwstaart- en boss-afdichtingen: samendrukking, groefvulling, rek, extrusiespleet en materiaalgrenzen, met AS568- en ISO 3601-maten en Parker- / ERIKS-richtlijnen. Metrisch of inch.","applicationCategory":"EngineeringApplication","operatingSystem":"Any (web browser)","browserRequirements":"Requires JavaScript","inLanguage":["en","de","nl","tr","es"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"license":"https://opensource.org/licenses/MIT","image":"https://ehcrea.github.io/o-ring-groove-designer/icons/og-image.png","author":{"@type":"Person","name":"E. Tozlu","url":"https://erentozlu.com"},"publisher":{"@type":"Organization","name":"ehcrea","url":"https://ehcrea.com"},"codeRepository":"https://github.com/ehcrea/o-ring-groove-designer","featureList":["O-ring groove dimensions for piston, rod, face, dovetail and boss seals","Squeeze, gland fill, stretch and extrusion gap checks","AS568 and ISO 3601 O-ring sizes","Parker and ERIKS design guidelines","Metric and inch units","English, German, Dutch, Turkish and Spanish"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"O-Ring Groove Designer","alternateName":"O-ring-groefontwerp: groefmaten, samendrukking en groefvulling berekenen","url":"https://ehcrea.github.io/o-ring-groove-designer/nl/","description":"Gratis online calculator voor O-ringgroeven bij zuiger-, stang-, vlak-, zwaluwstaart- en boss-afdichtingen: samendrukking, groefvulling, rek, extrusiespleet en materiaalgrenzen, met AS568- en ISO 3601-maten en Parker- / ERIKS-richtlijnen. Metrisch of inch.","applicationCategory":"EngineeringApplication","operatingSystem":"Any (web browser)","browserRequirements":"Requires JavaScript","inLanguage":["en","de","nl","tr","es"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"license":"https://opensource.org/licenses/MIT","image":"https://ehcrea.github.io/o-ring-groove-designer/icons/og-image.png","author":{"@type":"Person","name":"E. Tozlu","url":"https://erentozlu.com"},"publisher":{"@type":"Organization","name":"ehcrea","url":"https://ehcrea.com"},"codeRepository":"https://github.com/ehcrea/o-ring-groove-designer","featureList":["O-ring groove dimensions for piston, rod, face, dovetail and boss seals","Squeeze, gland fill, stretch and extrusion gap checks","Animated gland cross-section","O-ring failure mode guide","AS568 and ISO 3601 O-ring sizes","Parker and ERIKS design guidelines","Metric and inch units","English, German, Dutch, Turkish and Spanish"]}</script>
   <!-- /seo -->
   <link rel="icon" href="../icons/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="../icons/favicon-32.png" sizes="32x32" type="image/png">
@@ -44,7 +44,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0f1216" media="(prefers-color-scheme: dark)">
-  <link rel="stylesheet" href="../css/style.css?v=22">
+  <link rel="stylesheet" href="../css/style.css?v=23">
   <script>
     // Apply the saved theme before first paint to avoid a flash.
     try { const t = (localStorage.getItem('ehcrea.theme') || localStorage.getItem('oring.theme')); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) { /* storage unavailable */ }
@@ -56,7 +56,7 @@
       <img class="logo" src="../icons/favicon.svg" alt="" width="30" height="30">
       <div>
         <h1>O-ring-groefontwerp</h1>
-        <p class="subtitle">Zuiger-, stang- &amp; vlakafdichtingen · AS568 &amp; ISO 3601 · v1.2</p>
+        <p class="subtitle">Zuiger-, stang- &amp; vlakafdichtingen · AS568 &amp; ISO 3601 · v1.3</p>
       </div>
     </div>
     <div class="toolbar">
@@ -84,6 +84,14 @@
       </button>
     </div>
   </header>
+
+  <section class="examples" id="examples" aria-labelledby="examples-title">
+    <div class="examples-head">
+      <h2 id="examples-title">Begin met een voorbeeld</h2>
+      <button type="button" class="link-btn" id="examples-toggle" aria-expanded="true" aria-controls="examples-list">Voorbeelden verbergen</button>
+    </div>
+    <div class="examples-list" id="examples-list"></div>
+  </section>
 
   <main class="layout">
     <!-- ================= INPUTS ================= -->
@@ -289,23 +297,37 @@
     </form>
 
     <!-- ================= RESULTS ================= -->
-    <section class="results" aria-live="polite">
+    <section class="results">
       <div class="card hero" id="hero">
         <div class="hero-main">
-          <div class="hero-label" id="hero-label">Samendrukking (nominaal)</div>
+          <div class="hero-top"><span class="hero-label" id="hero-label">Samendrukking (nominaal)</span><span class="status-chip" id="status-chip"></span></div>
           <div class="hero-value" id="hero-value">—</div>
+          <div id="hero-gauge"></div>
           <div class="hero-sub" id="hero-sub"></div>
         </div>
-        <dl class="hero-side" id="hero-side"></dl>
-        <div class="status-chip" id="status-chip"></div>
+        <div class="hero-side" id="hero-side"></div>
       </div>
 
-      <div class="card issues" id="issues" hidden></div>
+      <div class="demo-bar" id="demo-bar" role="status" hidden></div>
 
-      <div class="grid-cards">
-        <div class="card">
-          <div class="card-head"><h2>Doorsnede inbouwruimte</h2><span class="legend-key"><i class="k-free"></i>vrije O-ring</span></div>
+      <div class="card issues" id="issues" aria-live="polite" hidden></div>
+
+      <div class="grid-cards drawings">
+        <div class="card" id="section-card">
+          <div class="card-head">
+            <h2>Doorsnede inbouwruimte</h2>
+            <div class="stages" id="stages">
+              <button type="button" class="btn btn-icon" id="play" title="Verloop afspelen" aria-label="Verloop afspelen"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9-5.5z" fill="currentColor"></path></svg></button>
+              <div class="seg" role="radiogroup" aria-label="Fase" id="stage">
+                <button type="button" role="radio" data-stage="0" aria-checked="false">Vóór montage</button>
+                <button type="button" role="radio" data-stage="1" aria-checked="false">Gemonteerd</button>
+                <button type="button" role="radio" data-stage="2" aria-checked="true">Onder druk</button>
+              </div>
+            </div>
+          </div>
           <div class="drawing" id="section"></div>
+          <p class="stage-caption" id="stage-caption"></p>
+          <p class="legend" id="section-legend"><span class="legend-key"><i class="k-free"></i>vrije O-ring</span><span class="legend-key"><i class="k-contact"></i>contactdruk (schematisch)</span></p>
         </div>
         <div class="card" id="plan-card">
           <div class="card-head"><h2>Groefcontour</h2></div>
@@ -313,17 +335,24 @@
         </div>
       </div>
 
-      <div class="card">
-        <h2>Resultaten</h2>
-        <div class="metrics" id="metrics"></div>
+      <div class="grid-cards">
+        <div class="card" id="temp-card">
+          <h2>Samendrukking over het temperatuurbereik</h2>
+          <p class="card-note" id="temp-note"></p>
+          <div class="chart" id="temp-chart"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2 id="rec-title">Aanbevolen groef voor deze O-ring</h2>
+            <span class="badge" id="rec-source"></span>
+          </div>
+          <div class="table-wrap" id="rec-table"></div>
+        </div>
       </div>
 
       <div class="card">
-        <div class="card-head">
-          <h2 id="rec-title">Aanbevolen groef voor deze O-ring</h2>
-          <span class="badge" id="rec-source"></span>
-        </div>
-        <div class="table-wrap" id="rec-table"></div>
+        <h2>Resultaten</h2>
+        <div class="metrics" id="metrics"></div>
       </div>
 
       <details class="card lib" id="lib-guide">
@@ -368,17 +397,40 @@
     </section>
   </main>
 
+  <section class="learn" id="learn" aria-labelledby="learn-title" data-i18n-html="learn"><!--i18n:learn--><svg width="0" height="0" class="fig-defs" aria-hidden="true" focusable="false"><defs><radialGradient id="rubber-fig" cx=".36" cy=".3" r=".85"><stop offset="0" class="rubber-hi"/><stop offset=".8" class="rubber-lo"/></radialGradient></defs></svg><h2 id="learn-title">Hoe O-ringen afdichten en waarom ze falen</h2>
+<p class="learn-intro">De ideeën achter de getallen hierboven, in een paar minuten. “Probeer het” laadt een klein voorbeeld in de calculator; uw eigen ontwerp blijft bewaard en is met één klik terug.</p>
+<h3>Zes ideeën achter een goede groef</h3>
+<div class="ideas"><article class="idea" id="learn-squeeze"><div class="figure" data-fig><svg class="fig" viewBox="0 0 320 170" aria-hidden="true" focusable="false"><path class="m" d="M10 72H112V134H208V72H310V162H10Z"/><g class="an-lid"><path class="m2" d="M10 8H310V66H10Z"/></g><ellipse class="o an-squeeze" cx="160" cy="98" rx="42" ry="34"/><path class="ct an-contact" d="M130 66C138 38 182 38 190 66Z"/><path class="ct an-contact" d="M130 134C138 160 182 160 190 134Z"/></svg></div><h4>Samendrukking dicht als eerste af</h4><p>De groef is ondieper dan de O-ring, dus bij het sluiten wordt het rubber tegen beide vlakken gedrukt. Dat contact dicht al af voordat er mediumdruk is. Richtlijn: ongeveer 12–30 % bij statische en 8–16 % bij bewegende afdichtingen, waar wrijving en slijtage tellen.</p><button type="button" class="btn" data-demo="squeeze">Probeer het: groef te diep</button></article>
+<article class="idea" id="learn-pressure"><div class="figure" data-fig><svg class="fig" viewBox="0 0 320 170" aria-hidden="true" focusable="false"><path class="f an-fluid" d="M10 62H160V134H112V76H10Z"/><path class="m" d="M10 76H112V134H208V76H310V162H10Z"/><path class="m2" d="M10 8H310V62H10Z"/><rect class="o an-push" x="118" y="62" width="84" height="72" rx="31"/><path class="ct an-contact" d="M134 62C142 30 184 30 192 62Z"/><g class="an-arrows"><path class="ar" d="M18 69L52 69"/><path class="ah" d="M56 69L50 72.2L50 65.8Z"/><path class="ar" d="M64 69L98 69"/><path class="ah" d="M102 69L96 72.2L96 65.8Z"/></g></svg></div><h4>De druk doet de rest</h4><p>Het medium duwt de O-ring tegen de andere groefwand en de mediumdruk komt boven op de contactdruk. Hoe hoger de druk, hoe steviger de O-ring afdicht, zolang het rubber niet kan ontsnappen.</p><button type="button" class="btn" data-demo="pressure">Afspelen op uw ontwerp</button></article>
+<article class="idea" id="learn-fill"><div class="figure" data-fig><svg class="fig" viewBox="0 0 320 170" aria-hidden="true" focusable="false"><path class="void" d="M112 66H208V134H112Z"/><path class="m" d="M10 72H112V134H208V72H310V162H10Z"/><path class="m2" d="M10 8H310V66H10Z"/><rect class="o an-swell" x="124" y="66" width="72" height="68" rx="30"/><path class="l" d="M112 146H208M112 141V151M208 141V151"/></svg></div><h4>Laat ruimte in de groef</h4><p>Rubber verandert van vorm, maar nauwelijks van volume. Het heeft ruimte nodig om zijwaarts uit te wijken, in het medium te zwellen en bij warmte uit te zetten. Ongeveer 75 % groefvulling is een goed doel; laat altijd minstens 10 % vrij.</p><button type="button" class="btn" data-demo="fill">Probeer het: groef te smal</button></article>
+<article class="idea" id="learn-stretch"><div class="figure" data-fig><svg class="fig" viewBox="0 0 320 170" aria-hidden="true" focusable="false"><circle class="m2" cx="160" cy="85" r="52"/><circle class="gl" cx="160" cy="85" r="52"/><circle class="or an-stretch" cx="160" cy="85" r="60"/></svg></div><h4>Een beetje rek, niet veel</h4><p>Op een zuiger houdt lichte rek de O-ring tijdens de montage goed in de groef. Boven ongeveer 5 % veroudert hij sneller en wordt de doorsnede platter, wat samendrukking kost.</p><button type="button" class="btn" data-demo="stretch">Probeer het: O-ring te klein</button></article>
+<article class="idea" id="learn-gap"><div class="figure" data-fig><svg class="fig" viewBox="0 0 320 170" aria-hidden="true" focusable="false"><path class="f" d="M10 62H160V134H112V76H10Z"/><path class="m" d="M10 76H112V134H208V76H310V162H10Z"/><path class="m2" d="M10 8H310V62H10Z"/><path class="o" d="M152 62H208V134H152C124 134 118 118 118 98S124 62 152 62Z"/><path class="nib an-nib" d="M206 62H250C256 62 256 74 250 74H208L206 84Z"/><path class="ar" d="M40 69L88 69"/><path class="ah" d="M92 69L86 72.2L86 65.8Z"/></svg></div><h4>Let op de spleet</h4><p>Bij hoge druk kruipt rubber in de spleet tussen de delen en wordt het daar afgesneden. Houd de spleet klein, gebruik een hardere compound of sluit de spleet met een steunring.</p><button type="button" class="btn" data-demo="gap">Probeer het: grote spleet bij 250 bar</button></article>
+<article class="idea" id="learn-heat"><div class="figure" data-fig><svg class="fig" viewBox="0 0 320 170" aria-hidden="true" focusable="false"><path class="m" d="M10 72H112V134H208V72H310V162H10Z"/><path class="m2" d="M10 8H310V66H10Z"/><rect class="o an-heat" x="118" y="66" width="84" height="68" rx="30"/><g transform="translate(262 22)"><path class="tube" d="M0 0a7 7 0 0 1 14 0V70a13 13 0 1 1-14 0Z"/><rect class="merc an-merc" x="4" y="4" width="6" height="74"/><circle class="merc" cx="7" cy="81" r="8"/></g></svg></div><h4>Temperatuur beweegt alles</h4><p>Rubber zet ongeveer tien keer zo sterk uit als staal en krimpt ook zo. Kou neemt samendrukking weg; warmte voegt die toe en vult de groef. Buiten zijn temperatuurbereik wordt het rubber bovendien stijf of veroudert het.</p><button type="button" class="btn" data-demo="heat">Probeer het: heet en gezwollen</button></article></div>
+<div class="learn-split"><section class="fails" id="learn-failures"><h3>Wat een defecte O-ring u vertelt</h3>
+<p>Bekijk de oude O-ring voordat u hem weggooit. Wat ziet u?</p>
+<div class="fail-tabs" role="tablist" aria-label="Wat een defecte O-ring u vertelt"><button type="button" role="tab" id="tab-set" aria-controls="fail-set" aria-selected="true" tabindex="0" data-fail="set">Platte zijden</button><button type="button" role="tab" id="tab-extrusion" aria-controls="fail-extrusion" aria-selected="false" tabindex="-1" data-fail="extrusion">Aangevreten rand</button><button type="button" role="tab" id="tab-spiral" aria-controls="fail-spiral" aria-selected="false" tabindex="-1" data-fail="spiral">Spiraalvormige sneden</button><button type="button" role="tab" id="tab-abrasion" aria-controls="fail-abrasion" aria-selected="false" tabindex="-1" data-fail="abrasion">Eenzijdig versleten</button><button type="button" role="tab" id="tab-decompression" aria-controls="fail-decompression" aria-selected="false" tabindex="-1" data-fail="decompression">Blaren of putjes</button><button type="button" role="tab" id="tab-installation" aria-controls="fail-installation" aria-selected="false" tabindex="-1" data-fail="installation">Snede of inkeping</button><button type="button" role="tab" id="tab-ageing" aria-controls="fail-ageing" aria-selected="false" tabindex="-1" data-fail="ageing">Hard of gescheurd</button></div>
+<div class="fail-panel" role="tabpanel" id="fail-set" aria-labelledby="tab-set"><div class="figure"><svg class="fig" viewBox="0 0 320 170" aria-hidden="true" focusable="false"><circle class="free" cx="66" cy="84" r="40"/><rect class="o" x="17" y="56" width="98" height="56" rx="26"/><path class="hot" d="M42 56H90M42 112H90"/><path class="rb" d="M150 132C168 62 250 34 306 58"/><path class="rs" d="M150 132C168 62 250 34 306 58" transform="translate(-4 -9)"/><path class="flat" d="M137.4 128.8L140.4 118.8L144.3 109.3L148.8 100.4L154.0 92.0L159.8 84.2L166.2 77.0L173.0 70.4L180.3 64.3L188.0 58.8L196.0 54.0L204.4 49.7L212.9 46.0L221.7 43.0L230.6 40.5L239.7 38.6L248.8 37.3L258.0 36.7L267.1 36.6L276.2 37.2L285.2 38.4L294.0 40.3L302.7 42.8L311.1 46.1"/><path class="flat" d="M162.6 135.2L165.0 127.4L167.9 120.1L171.4 113.2L175.5 106.7L180.0 100.6L185.0 94.9L190.4 89.7L196.1 84.9L202.3 80.6L208.7 76.7L215.4 73.2L222.4 70.3L229.5 67.8L236.8 65.7L244.1 64.2L251.6 63.2L259.0 62.6L266.3 62.6L273.6 63.1L280.7 64.0L287.7 65.5L294.4 67.5L300.9 69.9"/></svg></div><div><h4>Blijvende vervorming</h4><dl><dt>Uiterlijk</dt><dd>De ring blijft ovaal, met platte zijden waar hij het metaal raakte. De meest voorkomende uitval.</dd><dt>Gebruikelijke oorzaken</dt><dd>Te veel warmte, een compound met veel blijvende vervorming, te veel samendrukking of een medium dat niet bij het rubber past.</dd><dt>Wat te doen</dt><dd>Kies een compound met weinig blijvende vervorming die geschikt is voor temperatuur en medium. Controleer de samendrukking en bij bewegende afdichtingen de wrijvingswarmte.</dd></dl></div></div>
+<div class="fail-panel" role="tabpanel" id="fail-extrusion" aria-labelledby="tab-extrusion"><div class="figure"><svg class="fig" viewBox="0 0 320 170" aria-hidden="true" focusable="false"><circle class="free" cx="66" cy="84" r="40"/><path class="o" d="M66 44C88 44 98 54 100 60l-9 3 14 5-11 7 13 6-14 6 11 8-13 5 5 9C88 119 78 124 66 124A40 40 0 0 1 66 44Z"/><path class="rb" d="M150 132C168 62 250 34 306 58"/><path class="rs" d="M150 132C168 62 250 34 306 58" transform="translate(-4 -9)"/><path class="gash" d="M177.0 121.9L173.4 120.1L169.4 110.7L177.8 108.5L174.4 98.0L183.1 96.9L181.9 86.6L194.7 91.2L194.7 81.0L203.3 82.3L204.1 71.3L213.6 75.2L218.1 69.9L226.5 74.1L229.3 62.6L237.5 68.6L241.5 56.6L249.1 62.5L255.1 58.9L261.6 66.6L268.0 56.7L273.6 65.1L280.3 60.9L284.5 69.9L283.6 73.8L268.6 73.7L253.4 74.1L238.0 76.8L223.2 81.8L209.4 89.1L197.2 98.4L186.9 109.6Z"/></svg></div><div><h4>Extrusie en afbrokkelen</h4><dl><dt>Uiterlijk</dt><dd>De rand aan de lagedrukzijde ziet er aangevreten uit; er ontbreken kleine stukjes.</dd><dt>Gebruikelijke oorzaken</dt><dd>Te grote spleet, te hoge of pulserende druk, te zacht of door het medium verweekt rubber, of scherpe groefranden.</dd><dt>Wat te doen</dt><dd>Verklein de spleet, plaats een steunring, gebruik een hardere compound en rond de groefranden af met minstens 0,13 mm (0,005 in).</dd></dl></div></div>
+<div class="fail-panel" role="tabpanel" id="fail-spiral" aria-labelledby="tab-spiral"><div class="figure"><svg class="fig" viewBox="0 0 320 170" aria-hidden="true" focusable="false"><circle class="o" cx="66" cy="84" r="40"/><path class="cut" d="M66 84C80 74 92 60 94 56M66 84C50 90 38 104 36 110"/><path class="rb" d="M150 132C168 62 250 34 306 58"/><path class="rs" d="M150 132C168 62 250 34 306 58" transform="translate(-4 -9)"/><path class="cut" d="M135.6 120.6L169.7 114.3M144.2 100.4L178.5 100.8M155.9 82.6L189.4 89.2M170.2 67.5L202.0 79.6M186.4 55.1L216.0 71.9M204.1 45.4L230.9 66.3M222.9 38.4L246.5 62.8M242.4 34.1L262.1 61.6M262.1 32.6L277.5 62.5M281.7 33.8L292.2 65.7"/></svg></div><div><h4>Spiraalbreuk</h4><dl><dt>Uiterlijk</dt><dd>Diepe sneden lopen rond de ring, meestal onder ongeveer 45°.</dd><dt>Gebruikelijke oorzaken</dt><dd>De ring glijdt en rolt tegelijk: lange of langzame slagen, slechte smering, ongelijke oppervlakken of delen die niet gecentreerd lopen.</dd><dt>Wat te doen</dt><dd>Verbeter oppervlak en smering, controleer de rondheid van de delen en gebruik een hardere O-ring of een afdichtingsvorm voor lange slagen.</dd></dl></div></div>
+<div class="fail-panel" role="tabpanel" id="fail-abrasion" aria-labelledby="tab-abrasion"><div class="figure"><svg class="fig" viewBox="0 0 320 170" aria-hidden="true" focusable="false"><circle class="free" cx="66" cy="84" r="40"/><path class="o" d="M34 60H98A40 40 0 1 1 34 60Z"/><path class="hot" d="M34 60H98"/><path class="rb" d="M150 132C168 62 250 34 306 58"/><path class="rs" d="M150 132C168 62 250 34 306 58" transform="translate(-4 -9)"/><path class="flat" d="M138.4 129.0L141.4 119.1L145.2 109.7L149.7 100.9L154.8 92.6L160.6 84.8L166.9 77.7L173.7 71.1L180.9 65.1L188.6 59.7L196.5 54.9L204.8 50.6L213.3 47.0L222.0 43.9L230.9 41.5L239.9 39.6L248.9 38.3L258.0 37.7L267.1 37.6L276.1 38.2L285.0 39.4L293.8 41.3L302.4 43.8L310.7 47.0"/><path class="scr" d="M140.9 114.8L151.4 102.0M151.4 94.1L163.9 84.0M165.3 76.4L179.2 69.0M181.8 61.9L196.6 57.1M200.4 50.5L215.6 48.2M220.3 42.3L235.7 42.4M241.2 37.3L256.2 39.7M262.3 35.6L276.7 40.3M283.4 37.1L296.6 44.1"/></svg></div><div><h4>Slijtage</h4><dl><dt>Uiterlijk</dt><dd>Eén zijde is plat afgesleten. Komt voor bij bewegende afdichtingen.</dd><dt>Gebruikelijke oorzaken</dt><dd>Een te ruw oppervlak, of een te glad oppervlak dat geen smeermiddel vasthoudt; slechte smering; vuil in het medium; te veel warmte.</dd><dt>Wat te doen</dt><dd>Corrigeer de oppervlakteruwheid, verbeter de smering, filter het medium of gebruik een slijtvastere compound.</dd></dl></div></div>
+<div class="fail-panel" role="tabpanel" id="fail-decompression" aria-labelledby="tab-decompression"><div class="figure"><svg class="fig" viewBox="0 0 320 170" aria-hidden="true" focusable="false"><circle class="o" cx="66" cy="84" r="40"/><path class="cut" d="M46 78q14-10 26 2M62 98q16 6 26-6M50 100q6 6 12 4M72 64q8 0 12 8"/><path class="rb" d="M150 132C168 62 250 34 306 58"/><path class="rs" d="M150 132C168 62 250 34 306 58" transform="translate(-4 -9)"/><g class="blis"><circle cx="164" cy="98" r="6"/><circle cx="186" cy="78" r="4"/><circle cx="196" cy="64" r="7"/><circle cx="222" cy="58" r="4"/><circle cx="240" cy="47" r="6"/><circle cx="268" cy="52" r="5"/><circle cx="288" cy="46" r="4"/></g></svg></div><div><h4>Explosieve decompressie</h4><dl><dt>Uiterlijk</dt><dd>Blaren, putjes of kleine scheurtjes aan het oppervlak, soms met scheuren van binnen.</dd><dt>Gebruikelijke oorzaken</dt><dd>Gas onder hoge druk dringt in het rubber en zet uit als de druk snel daalt. Zeldzaam onder ongeveer 28 bar (400 psi).</dd><dt>Wat te doen</dt><dd>Laat de druk langzamer af, kies een compound die bestand is tegen decompressie of gebruik een kleinere koorddikte.</dd></dl></div></div>
+<div class="fail-panel" role="tabpanel" id="fail-installation" aria-labelledby="tab-installation"><div class="figure"><svg class="fig" viewBox="0 0 320 170" aria-hidden="true" focusable="false"><path class="o" d="M66 44A40 40 0 1 1 31 65L58 82 40 51A40 40 0 0 1 66 44Z"/><path class="hot" d="M31 65L58 82 40 51"/><path class="rb" d="M150 132C168 62 250 34 306 58"/><path class="rs" d="M150 132C168 62 250 34 306 58" transform="translate(-4 -9)"/><path class="gash" d="M196 48l20 26 8-32Z"/><path class="rb2" d="M206 34c6-14 20-16 30-10"/></svg></div><div><h4>Montageschade</h4><dl><dt>Uiterlijk</dt><dd>Een schone snede, een inkeping of een afgeschild reepje.</dd><dt>Gebruikelijke oorzaken</dt><dd>Scherpe randen, schroefdraad of poorten onderweg, geen invoerafschuining, een verkeerde maat, of een ring die gedraaid of droog gemonteerd is.</dd><dt>Wat te doen</dt><dd>Breek scherpe randen, maak een invoerafschuining van 15–20°, dek schroefdraad af, smeer en controleer de maat twee keer.</dd></dl></div></div>
+<div class="fail-panel" role="tabpanel" id="fail-ageing" aria-labelledby="tab-ageing"><div class="figure"><svg class="fig" viewBox="0 0 320 170" aria-hidden="true" focusable="false"><circle class="o" cx="66" cy="84" r="40"/><path class="cut" d="M66 44l-3 13 5 8M94 56l-10 8-1 9M106 84l-14-1M94 112l-9-10M66 124l2-14-5-7M38 112l10-9M26 84l13 2M38 56l9 11"/><path class="rb" d="M150 132C168 62 250 34 306 58"/><path class="rs" d="M150 132C168 62 250 34 306 58" transform="translate(-4 -9)"/><path class="cut" d="M136.4 118.3L149.8 119.4M143.1 102.5L162.3 109.0M151.7 88.3L160.9 90.9M161.9 75.7L180.7 89.3M173.5 64.6L184.2 72.7M186.3 55.2L199.6 70.4M200.0 47.4L206.8 54.1M214.3 41.3L224.8 61.9M229.2 36.7L235.2 48.7M244.3 33.8L249.8 53.3M259.7 32.6L262.9 41.6M274.9 33.1L275.6 56.3M290.0 35.3L290.2 48.6M304.7 39.3L300.7 59.1"/></svg></div><div><h4>Veroudering door warmte, ozon en chemicaliën</h4><dl><dt>Uiterlijk</dt><dd>Het rubber is hard, bros of gescheurd aan het oppervlak.</dd><dt>Gebruikelijke oorzaken</dt><dd>Te heet voor de compound, ozon en weer, of een medium dat het rubber aantast of de weekmaker uitspoelt.</dd><dt>Wat te doen</dt><dd>Kies een compound die geschikt is voor temperatuur, medium en omgeving. De materiaalbibliotheek is een goed begin.</dd></dl></div></div></section>
+<section class="checklist"><h3>Voordat u monteert</h3><ol><li>Breek alle scherpe randen en verwijder bramen.</li><li>Geef boringen en stangen een invoerafschuining van 15–20°.</li><li>Reinig de groef, de delen en de O-ring.</li><li>Dek schroefdraad af waar de O-ring overheen moet.</li><li>Gebruik een smeermiddel dat bij het rubber en het medium past.</li><li>Controleer maat en materiaal en laat de ring niet verdraaien.</li></ol></section></div>
+<p class="learn-source">Gebaseerd op het openbare Parker O-Ring Handbook (ORD 5700) en het ERIKS O-ring Technical Handbook. Figuren zijn schematisch. Voor minder gangbare schadebeelden: zie SAE AIR1707.</p><!--/i18n:learn--></section>
+
   <footer class="site-footer">
     <span>© 2026 E. Tozlu</span>
     <a href="https://ehcrea.com" target="_blank" rel="noopener">ehcrea.com</a>
     <a href="https://github.com/ehcrea/o-ring-groove-designer/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
+    <a href="#learn">Uitleg</a>
     <a href="#about" id="about-link">Over</a>
   </footer>
 
   <dialog class="about" id="about" aria-labelledby="about-title">
     <form method="dialog"><button class="btn btn-icon about-close" title="Sluiten" aria-label="Sluiten">✕</button></form>
-    <div data-i18n-html="about"><!--i18n:about--><div class="about-head"><img src="../icons/favicon.svg" alt=""><div><h2 id="about-title">O-ring-groefontwerp</h2><p>Versie 1.2 · door E. Tozlu</p></div></div>
-<p>Een gratis browsertool voor het ontwerpen en controleren van O-ringgroeven (inbouwruimtes): zuiger- en stangafdichtingen, statisch of dynamisch, en vlakafdichtingen met ronde of afgerond-rechthoekige groef. De tool controleert samendrukking met de ongunstigste toleranties, groefvulling, rek, extrusiespleet, temperatuur- en materiaalgrenzen. Alle berekeningen draaien in uw browser.</p>
+    <div data-i18n-html="about"><!--i18n:about--><div class="about-head"><img src="../icons/favicon.svg" alt=""><div><h2 id="about-title">O-ring-groefontwerp</h2><p>Versie 1.3 · door E. Tozlu</p></div></div>
+<p>Een gratis browsertool voor het ontwerpen en controleren van O-ringgroeven (inbouwruimtes): zuiger- en stangafdichtingen (statisch of dynamisch), vlak- en zwaluwstaartgroeven in ronde of afgerond-rechthoekige vorm, en inschroefpoorten. De tool controleert samendrukking met de ongunstigste toleranties, groefvulling, rek, extrusiespleet, temperatuur- en materiaalgrenzen. Alle berekeningen draaien in uw browser.</p>
 <p>Bevat de maatreeksen AS568 en ISO 3601-1, een elastomeerbibliotheek en groefrichtlijntabellen op basis van de openbare ontwerprichtlijnen van Parker (O-Ring Handbook ORD 5700) en ERIKS (O-ring Technical Handbook). Niet gelieerd aan of goedgekeurd door deze bedrijven.</p>
 <p>Gemaakt door E. Tozlu. Meer engineeringtools en projecten op <a href="https://ehcrea.com" target="_blank" rel="noopener">ehcrea.com</a>.</p>
 <p>Open source onder de <a href="https://github.com/ehcrea/o-ring-groove-designer/blob/main/LICENSE" target="_blank" rel="noopener">MIT-licentie</a>; de broncode staat op <a href="https://github.com/ehcrea/o-ring-groove-designer" target="_blank" rel="noopener">GitHub</a>.</p>
@@ -411,6 +463,8 @@
 <h3>De resultaten lezen</h3>
 <ul>
 <li>Het label toont <b>OK</b>, <b>Controleren</b> (waarschuwingen) of <b>Probleem</b> (fouten). Elke waarschuwing zegt wat u moet veranderen.</li>
+<li>Elke balk toont de richtlijnzone (groen), uw bereik van ongunstigste gevallen (blauw) en de nominale waarde (donker streepje). <b>Waarom?</b> naast een waarschuwing opent de uitleg.</li>
+<li>Druk op afspelen boven de doorsnede om uw inbouwruimte vóór montage, gemonteerd en onder druk te zien. Het deel <a href="#learn">Uitleg</a> onder de calculator legt de principes uit en laat zien hoe een defecte O-ring eruitziet.</li>
 <li><b>Aanbevolen groef</b> vergelijkt uw ontwerp met de richtlijnwaarden; ✓ valt binnen de richtlijn, ! erbuiten.</li>
 <li>De bibliotheken onderaan bevatten alle O-ringmaten, de groefrichtlijntabellen en de materialen. Klik op een rij om die te gebruiken.</li>
 <li>De ⓘ-pictogrammen lichten afzonderlijke invoer toe. <b>Link kopiëren</b> bewaart het hele ontwerp in een link; de <b>eenhedenomrekenaar</b> rekent lengtes, drukken en temperaturen om.</li>
@@ -436,12 +490,14 @@
 
   <div class="toast" id="toast" role="status" hidden></div>
 
-  <script src="../js/units.js?v=22"></script>
-  <script src="../js/i18n.js?v=22"></script>
-  <script src="../js/data.js?v=22"></script>
-  <script src="../js/calc.js?v=22"></script>
-  <script src="../js/presets.js?v=22"></script>
-  <script src="../js/drawing.js?v=22"></script>
-  <script src="../js/app.js?v=22"></script>
+  <script src="../js/units.js?v=23"></script>
+  <script src="../js/i18n.js?v=23"></script>
+  <script src="../js/art.js?v=23"></script>
+  <script src="../js/learn.js?v=23"></script>
+  <script src="../js/data.js?v=23"></script>
+  <script src="../js/calc.js?v=23"></script>
+  <script src="../js/presets.js?v=23"></script>
+  <script src="../js/drawing.js?v=23"></script>
+  <script src="../js/app.js?v=23"></script>
 </body>
 </html>
