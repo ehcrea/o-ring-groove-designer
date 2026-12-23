@@ -31,7 +31,7 @@
   <meta name="twitter:title" content="O-Ring Kanal Tasarımı: kanal ölçüleri, sıkıştırma ve kanal doluluğu hesabı">
   <meta name="twitter:description" content="Piston, mil, yüzey, kırlangıç kuyruğu ve boss sızdırmazlıkları için ücretsiz çevrim içi O-ring kanal hesaplayıcısı: sıkıştırma, kanal doluluğu, gerdirme, ekstrüzyon boşluğu ve malzeme sınırları; AS568 ve ISO 3601 ölçüleri, Parker / ERIKS kılavuzları. Metrik veya inç.">
   <meta name="twitter:image" content="https://ehcrea.github.io/o-ring-groove-designer/icons/og-image.png">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"O-Ring Groove Designer","alternateName":"O-Ring Kanal Tasarımı: kanal ölçüleri, sıkıştırma ve kanal doluluğu hesabı","url":"https://ehcrea.github.io/o-ring-groove-designer/tr/","description":"Piston, mil, yüzey, kırlangıç kuyruğu ve boss sızdırmazlıkları için ücretsiz çevrim içi O-ring kanal hesaplayıcısı: sıkıştırma, kanal doluluğu, gerdirme, ekstrüzyon boşluğu ve malzeme sınırları; AS568 ve ISO 3601 ölçüleri, Parker / ERIKS kılavuzları. Metrik veya inç.","applicationCategory":"EngineeringApplication","operatingSystem":"Any (web browser)","browserRequirements":"Requires JavaScript","inLanguage":["en","de","nl","tr","es"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"license":"https://opensource.org/licenses/MIT","image":"https://ehcrea.github.io/o-ring-groove-designer/icons/og-image.png","author":{"@type":"Person","name":"E. Tozlu","url":"https://erentozlu.com"},"publisher":{"@type":"Organization","name":"ehcrea","url":"https://ehcrea.com"},"codeRepository":"https://github.com/ehcrea/o-ring-groove-designer","featureList":["O-ring groove dimensions for piston, rod, face, dovetail and boss seals","Squeeze, gland fill, stretch and extrusion gap checks","AS568 and ISO 3601 O-ring sizes","Parker and ERIKS design guidelines","Metric and inch units","English, German, Dutch, Turkish and Spanish"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"O-Ring Groove Designer","alternateName":"O-Ring Kanal Tasarımı: kanal ölçüleri, sıkıştırma ve kanal doluluğu hesabı","url":"https://ehcrea.github.io/o-ring-groove-designer/tr/","description":"Piston, mil, yüzey, kırlangıç kuyruğu ve boss sızdırmazlıkları için ücretsiz çevrim içi O-ring kanal hesaplayıcısı: sıkıştırma, kanal doluluğu, gerdirme, ekstrüzyon boşluğu ve malzeme sınırları; AS568 ve ISO 3601 ölçüleri, Parker / ERIKS kılavuzları. Metrik veya inç.","applicationCategory":"EngineeringApplication","operatingSystem":"Any (web browser)","browserRequirements":"Requires JavaScript","inLanguage":["en","de","nl","tr","es"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"license":"https://opensource.org/licenses/MIT","image":"https://ehcrea.github.io/o-ring-groove-designer/icons/og-image.png","author":{"@type":"Person","name":"E. Tozlu","url":"https://erentozlu.com"},"publisher":{"@type":"Organization","name":"ehcrea","url":"https://ehcrea.com"},"codeRepository":"https://github.com/ehcrea/o-ring-groove-designer","featureList":["O-ring groove dimensions for piston, rod, face, dovetail and boss seals","Squeeze, gland fill, stretch and extrusion gap checks","Animated gland cross-section","O-ring failure mode guide","AS568 and ISO 3601 O-ring sizes","Parker and ERIKS design guidelines","Metric and inch units","English, German, Dutch, Turkish and Spanish"]}</script>
   <!-- /seo -->
   <link rel="icon" href="../icons/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="../icons/favicon-32.png" sizes="32x32" type="image/png">
@@ -44,7 +44,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0f1216" media="(prefers-color-scheme: dark)">
-  <link rel="stylesheet" href="../css/style.css?v=22">
+  <link rel="stylesheet" href="../css/style.css?v=23">
   <script>
     // Apply the saved theme before first paint to avoid a flash.
     try { const t = (localStorage.getItem('ehcrea.theme') || localStorage.getItem('oring.theme')); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) { /* storage unavailable */ }
@@ -56,7 +56,7 @@
       <img class="logo" src="../icons/favicon.svg" alt="" width="30" height="30">
       <div>
         <h1>O-Ring Kanal Tasarımı</h1>
-        <p class="subtitle">Piston, mil ve yüzey sızdırmazlığı · AS568 ve ISO 3601 · v1.2</p>
+        <p class="subtitle">Piston, mil ve yüzey sızdırmazlığı · AS568 ve ISO 3601 · v1.3</p>
       </div>
     </div>
     <div class="toolbar">
@@ -84,6 +84,14 @@
       </button>
     </div>
   </header>
+
+  <section class="examples" id="examples" aria-labelledby="examples-title">
+    <div class="examples-head">
+      <h2 id="examples-title">Bir örnekle başlayın</h2>
+      <button type="button" class="link-btn" id="examples-toggle" aria-expanded="true" aria-controls="examples-list">Örnekleri gizle</button>
+    </div>
+    <div class="examples-list" id="examples-list"></div>
+  </section>
 
   <main class="layout">
     <!-- ================= INPUTS ================= -->
@@ -289,23 +297,37 @@
     </form>
 
     <!-- ================= RESULTS ================= -->
-    <section class="results" aria-live="polite">
+    <section class="results">
       <div class="card hero" id="hero">
         <div class="hero-main">
-          <div class="hero-label" id="hero-label">Sıkıştırma (nominal)</div>
+          <div class="hero-top"><span class="hero-label" id="hero-label">Sıkıştırma (nominal)</span><span class="status-chip" id="status-chip"></span></div>
           <div class="hero-value" id="hero-value">—</div>
+          <div id="hero-gauge"></div>
           <div class="hero-sub" id="hero-sub"></div>
         </div>
-        <dl class="hero-side" id="hero-side"></dl>
-        <div class="status-chip" id="status-chip"></div>
+        <div class="hero-side" id="hero-side"></div>
       </div>
 
-      <div class="card issues" id="issues" hidden></div>
+      <div class="demo-bar" id="demo-bar" role="status" hidden></div>
 
-      <div class="grid-cards">
-        <div class="card">
-          <div class="card-head"><h2>Yuva kesiti</h2><span class="legend-key"><i class="k-free"></i>serbest O-ring</span></div>
+      <div class="card issues" id="issues" aria-live="polite" hidden></div>
+
+      <div class="grid-cards drawings">
+        <div class="card" id="section-card">
+          <div class="card-head">
+            <h2>Yuva kesiti</h2>
+            <div class="stages" id="stages">
+              <button type="button" class="btn btn-icon" id="play" title="Sırayı oynat" aria-label="Sırayı oynat"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9-5.5z" fill="currentColor"></path></svg></button>
+              <div class="seg" role="radiogroup" aria-label="Aşama" id="stage">
+                <button type="button" role="radio" data-stage="0" aria-checked="false">Montaj öncesi</button>
+                <button type="button" role="radio" data-stage="1" aria-checked="false">Takılı</button>
+                <button type="button" role="radio" data-stage="2" aria-checked="true">Basınç altında</button>
+              </div>
+            </div>
+          </div>
           <div class="drawing" id="section"></div>
+          <p class="stage-caption" id="stage-caption"></p>
+          <p class="legend" id="section-legend"><span class="legend-key"><i class="k-free"></i>serbest O-ring</span><span class="legend-key"><i class="k-contact"></i>temas basıncı (şematik)</span></p>
         </div>
         <div class="card" id="plan-card">
           <div class="card-head"><h2>Kanal konturu</h2></div>
@@ -313,17 +335,24 @@
         </div>
       </div>
 
-      <div class="card">
-        <h2>Sonuçlar</h2>
-        <div class="metrics" id="metrics"></div>
+      <div class="grid-cards">
+        <div class="card" id="temp-card">
+          <h2>Sıcaklık aralığında sıkıştırma</h2>
+          <p class="card-note" id="temp-note"></p>
+          <div class="chart" id="temp-chart"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2 id="rec-title">Bu O-ring için önerilen kanal</h2>
+            <span class="badge" id="rec-source"></span>
+          </div>
+          <div class="table-wrap" id="rec-table"></div>
+        </div>
       </div>
 
       <div class="card">
-        <div class="card-head">
-          <h2 id="rec-title">Bu O-ring için önerilen kanal</h2>
-          <span class="badge" id="rec-source"></span>
-        </div>
-        <div class="table-wrap" id="rec-table"></div>
+        <h2>Sonuçlar</h2>
+        <div class="metrics" id="metrics"></div>
       </div>
 
       <details class="card lib" id="lib-guide">
@@ -368,17 +397,40 @@
     </section>
   </main>
 
+  <section class="learn" id="learn" aria-labelledby="learn-title" data-i18n-html="learn"><!--i18n:learn--><svg width="0" height="0" class="fig-defs" aria-hidden="true" focusable="false"><defs><radialGradient id="rubber-fig" cx=".36" cy=".3" r=".85"><stop offset="0" class="rubber-hi"/><stop offset=".8" class="rubber-lo"/></radialGradient></defs></svg><h2 id="learn-title">O-ringler nasıl sızdırmazlık sağlar ve neden bozulur</h2>
+<p class="learn-intro">Yukarıdaki sayıların arkasındaki fikirler, birkaç dakikada. “Deneyin” hesaplayıcıya küçük bir örnek yükler; kendi tasarımınız saklanır ve tek tıkla geri gelir.</p>
+<h3>İyi bir kanalın arkasındaki altı fikir</h3>
+<div class="ideas"><article class="idea" id="learn-squeeze"><div class="figure" data-fig><svg class="fig" viewBox="0 0 320 170" aria-hidden="true" focusable="false"><path class="m" d="M10 72H112V134H208V72H310V162H10Z"/><g class="an-lid"><path class="m2" d="M10 8H310V66H10Z"/></g><ellipse class="o an-squeeze" cx="160" cy="98" rx="42" ry="34"/><path class="ct an-contact" d="M130 66C138 38 182 38 190 66Z"/><path class="ct an-contact" d="M130 134C138 160 182 160 190 134Z"/></svg></div><h4>İlk sızdırmazlığı sıkıştırma sağlar</h4><p>Kanal O-ringden daha sığdır; kapandığında kauçuk her iki yüzeye bastırılır. Bu temas, henüz akışkan basıncı yokken bile sızdırmazlık sağlar. Hedef: statik sızdırmazlıkta yaklaşık %12–30, sürtünme ve aşınmanın önemli olduğu hareketli sızdırmazlıkta %8–16.</p><button type="button" class="btn" data-demo="squeeze">Deneyin: kanal çok derin</button></article>
+<article class="idea" id="learn-pressure"><div class="figure" data-fig><svg class="fig" viewBox="0 0 320 170" aria-hidden="true" focusable="false"><path class="f an-fluid" d="M10 62H160V134H112V76H10Z"/><path class="m" d="M10 76H112V134H208V76H310V162H10Z"/><path class="m2" d="M10 8H310V62H10Z"/><rect class="o an-push" x="118" y="62" width="84" height="72" rx="31"/><path class="ct an-contact" d="M134 62C142 30 184 30 192 62Z"/><g class="an-arrows"><path class="ar" d="M18 69L52 69"/><path class="ah" d="M56 69L50 72.2L50 65.8Z"/><path class="ar" d="M64 69L98 69"/><path class="ah" d="M102 69L96 72.2L96 65.8Z"/></g></svg></div><h4>Gerisini basınç yapar</h4><p>Akışkan O-ringi kanalın karşı duvarına iter ve basıncı temas basıncına eklenir. Kauçuk kaçacak yer bulmadığı sürece basınç arttıkça O-ring daha sıkı sızdırmazlık sağlar.</p><button type="button" class="btn" data-demo="pressure">Kendi tasarımınızda oynatın</button></article>
+<article class="idea" id="learn-fill"><div class="figure" data-fig><svg class="fig" viewBox="0 0 320 170" aria-hidden="true" focusable="false"><path class="void" d="M112 66H208V134H112Z"/><path class="m" d="M10 72H112V134H208V72H310V162H10Z"/><path class="m2" d="M10 8H310V66H10Z"/><rect class="o an-swell" x="124" y="66" width="72" height="68" rx="30"/><path class="l" d="M112 146H208M112 141V151M208 141V151"/></svg></div><h4>Kanalda yer bırakın</h4><p>Kauçuk şekil değiştirir ama hacmi neredeyse değişmez. Yana yayılmak, akışkanda şişmek ve ısınınca genleşmek için yere ihtiyacı vardır. Yaklaşık %75 kanal doluluğu iyi bir hedeftir; her zaman en az %10 boşluk bırakın.</p><button type="button" class="btn" data-demo="fill">Deneyin: kanal çok dar</button></article>
+<article class="idea" id="learn-stretch"><div class="figure" data-fig><svg class="fig" viewBox="0 0 320 170" aria-hidden="true" focusable="false"><circle class="m2" cx="160" cy="85" r="52"/><circle class="gl" cx="160" cy="85" r="52"/><circle class="or an-stretch" cx="160" cy="85" r="60"/></svg></div><h4>Biraz gerilme, fazlası değil</h4><p>Pistonda hafif gerilme, montaj sırasında O-ringi kanalda sıkı tutar. Yaklaşık %5 üzerinde daha hızlı yaşlanır ve kesit yassılaşır; bu da sıkıştırmayı azaltır.</p><button type="button" class="btn" data-demo="stretch">Deneyin: O-ring çok küçük</button></article>
+<article class="idea" id="learn-gap"><div class="figure" data-fig><svg class="fig" viewBox="0 0 320 170" aria-hidden="true" focusable="false"><path class="f" d="M10 62H160V134H112V76H10Z"/><path class="m" d="M10 76H112V134H208V76H310V162H10Z"/><path class="m2" d="M10 8H310V62H10Z"/><path class="o" d="M152 62H208V134H152C124 134 118 118 118 98S124 62 152 62Z"/><path class="nib an-nib" d="M206 62H250C256 62 256 74 250 74H208L206 84Z"/><path class="ar" d="M40 69L88 69"/><path class="ah" d="M92 69L86 72.2L86 65.8Z"/></svg></div><h4>Boşluğa dikkat</h4><p>Yüksek basınçta kauçuk parçalar arasındaki boşluğa sızar ve orada kesilir. Boşluğu küçük tutun, daha sert bir karışım kullanın veya boşluğu destek halkasıyla kapatın.</p><button type="button" class="btn" data-demo="gap">Deneyin: 250 bar’da geniş boşluk</button></article>
+<article class="idea" id="learn-heat"><div class="figure" data-fig><svg class="fig" viewBox="0 0 320 170" aria-hidden="true" focusable="false"><path class="m" d="M10 72H112V134H208V72H310V162H10Z"/><path class="m2" d="M10 8H310V66H10Z"/><rect class="o an-heat" x="118" y="66" width="84" height="68" rx="30"/><g transform="translate(262 22)"><path class="tube" d="M0 0a7 7 0 0 1 14 0V70a13 13 0 1 1-14 0Z"/><rect class="merc an-merc" x="4" y="4" width="6" height="74"/><circle class="merc" cx="7" cy="81" r="8"/></g></svg></div><h4>Sıcaklık her şeyi hareket ettirir</h4><p>Kauçuk çeliğin yaklaşık on katı genleşir ve büzülür. Soğuk sıkıştırmayı azaltır; sıcak artırır ve kanalı doldurur. Kullanım aralığının dışında kauçuk ayrıca sertleşir veya yaşlanır.</p><button type="button" class="btn" data-demo="heat">Deneyin: sıcak ve şişmiş</button></article></div>
+<div class="learn-split"><section class="fails" id="learn-failures"><h3>Bozulmuş bir O-ring ne anlatır</h3>
+<p>Eski O-ringi atmadan önce inceleyin. Ne görüyorsunuz?</p>
+<div class="fail-tabs" role="tablist" aria-label="Bozulmuş bir O-ring ne anlatır"><button type="button" role="tab" id="tab-set" aria-controls="fail-set" aria-selected="true" tabindex="0" data-fail="set">Yassı kenarlar</button><button type="button" role="tab" id="tab-extrusion" aria-controls="fail-extrusion" aria-selected="false" tabindex="-1" data-fail="extrusion">Kemirilmiş kenar</button><button type="button" role="tab" id="tab-spiral" aria-controls="fail-spiral" aria-selected="false" tabindex="-1" data-fail="spiral">Spiral kesikler</button><button type="button" role="tab" id="tab-abrasion" aria-controls="fail-abrasion" aria-selected="false" tabindex="-1" data-fail="abrasion">Tek tarafı aşınmış</button><button type="button" role="tab" id="tab-decompression" aria-controls="fail-decompression" aria-selected="false" tabindex="-1" data-fail="decompression">Kabarcık veya çukurlar</button><button type="button" role="tab" id="tab-installation" aria-controls="fail-installation" aria-selected="false" tabindex="-1" data-fail="installation">Kesik veya çentik</button><button type="button" role="tab" id="tab-ageing" aria-controls="fail-ageing" aria-selected="false" tabindex="-1" data-fail="ageing">Sert veya çatlak</button></div>
+<div class="fail-panel" role="tabpanel" id="fail-set" aria-labelledby="tab-set"><div class="figure"><svg class="fig" viewBox="0 0 320 170" aria-hidden="true" focusable="false"><circle class="free" cx="66" cy="84" r="40"/><rect class="o" x="17" y="56" width="98" height="56" rx="26"/><path class="hot" d="M42 56H90M42 112H90"/><path class="rb" d="M150 132C168 62 250 34 306 58"/><path class="rs" d="M150 132C168 62 250 34 306 58" transform="translate(-4 -9)"/><path class="flat" d="M137.4 128.8L140.4 118.8L144.3 109.3L148.8 100.4L154.0 92.0L159.8 84.2L166.2 77.0L173.0 70.4L180.3 64.3L188.0 58.8L196.0 54.0L204.4 49.7L212.9 46.0L221.7 43.0L230.6 40.5L239.7 38.6L248.8 37.3L258.0 36.7L267.1 36.6L276.2 37.2L285.2 38.4L294.0 40.3L302.7 42.8L311.1 46.1"/><path class="flat" d="M162.6 135.2L165.0 127.4L167.9 120.1L171.4 113.2L175.5 106.7L180.0 100.6L185.0 94.9L190.4 89.7L196.1 84.9L202.3 80.6L208.7 76.7L215.4 73.2L222.4 70.3L229.5 67.8L236.8 65.7L244.1 64.2L251.6 63.2L259.0 62.6L266.3 62.6L273.6 63.1L280.7 64.0L287.7 65.5L294.4 67.5L300.9 69.9"/></svg></div><div><h4>Kalıcı deformasyon</h4><dl><dt>Görünüm</dt><dd>Halka oval kalır; metale değdiği yerler yassıdır. En sık görülen bozulmadır.</dd><dt>Olağan nedenler</dt><dd>Fazla ısı, kalıcı deformasyon direnci düşük karışım, fazla sıkıştırma veya kauçuğa uygun olmayan akışkan.</dd><dt>Ne yapmalı</dt><dd>Sıcaklığa ve akışkana uygun, kalıcı deformasyonu düşük bir karışım seçin. Sıkıştırmayı, hareketli sızdırmazlıkta sürtünme ısısını da kontrol edin.</dd></dl></div></div>
+<div class="fail-panel" role="tabpanel" id="fail-extrusion" aria-labelledby="tab-extrusion"><div class="figure"><svg class="fig" viewBox="0 0 320 170" aria-hidden="true" focusable="false"><circle class="free" cx="66" cy="84" r="40"/><path class="o" d="M66 44C88 44 98 54 100 60l-9 3 14 5-11 7 13 6-14 6 11 8-13 5 5 9C88 119 78 124 66 124A40 40 0 0 1 66 44Z"/><path class="rb" d="M150 132C168 62 250 34 306 58"/><path class="rs" d="M150 132C168 62 250 34 306 58" transform="translate(-4 -9)"/><path class="gash" d="M177.0 121.9L173.4 120.1L169.4 110.7L177.8 108.5L174.4 98.0L183.1 96.9L181.9 86.6L194.7 91.2L194.7 81.0L203.3 82.3L204.1 71.3L213.6 75.2L218.1 69.9L226.5 74.1L229.3 62.6L237.5 68.6L241.5 56.6L249.1 62.5L255.1 58.9L261.6 66.6L268.0 56.7L273.6 65.1L280.3 60.9L284.5 69.9L283.6 73.8L268.6 73.7L253.4 74.1L238.0 76.8L223.2 81.8L209.4 89.1L197.2 98.4L186.9 109.6Z"/></svg></div><div><h4>Ekstrüzyon ve kopma</h4><dl><dt>Görünüm</dt><dd>Düşük basınç tarafındaki kenar kemirilmiş görünür, küçük parçalar eksiktir.</dd><dt>Olağan nedenler</dt><dd>Çok geniş boşluk, çok yüksek veya darbeli basınç, çok yumuşak ya da akışkanla yumuşamış kauçuk veya keskin kanal kenarları.</dd><dt>Ne yapmalı</dt><dd>Boşluğu azaltın, destek halkası ekleyin, daha sert bir karışım kullanın ve kanal kenarlarını en az 0,13 mm (0,005 in) yuvarlatın.</dd></dl></div></div>
+<div class="fail-panel" role="tabpanel" id="fail-spiral" aria-labelledby="tab-spiral"><div class="figure"><svg class="fig" viewBox="0 0 320 170" aria-hidden="true" focusable="false"><circle class="o" cx="66" cy="84" r="40"/><path class="cut" d="M66 84C80 74 92 60 94 56M66 84C50 90 38 104 36 110"/><path class="rb" d="M150 132C168 62 250 34 306 58"/><path class="rs" d="M150 132C168 62 250 34 306 58" transform="translate(-4 -9)"/><path class="cut" d="M135.6 120.6L169.7 114.3M144.2 100.4L178.5 100.8M155.9 82.6L189.4 89.2M170.2 67.5L202.0 79.6M186.4 55.1L216.0 71.9M204.1 45.4L230.9 66.3M222.9 38.4L246.5 62.8M242.4 34.1L262.1 61.6M262.1 32.6L277.5 62.5M281.7 33.8L292.2 65.7"/></svg></div><div><h4>Spiral hasar</h4><dl><dt>Görünüm</dt><dd>Derin kesikler halkanın çevresini genellikle yaklaşık 45° açıyla dolanır.</dd><dt>Olağan nedenler</dt><dd>Halka aynı anda hem kayar hem yuvarlanır: uzun veya yavaş stroklar, yetersiz yağlama, düzgün olmayan yüzeyler veya merkezden kaçık çalışan parçalar.</dd><dt>Ne yapmalı</dt><dd>Yüzey kalitesini ve yağlamayı iyileştirin, parçaların yuvarlaklığını kontrol edin, daha sert bir O-ring veya uzun stroklar için tasarlanmış bir kesit kullanın.</dd></dl></div></div>
+<div class="fail-panel" role="tabpanel" id="fail-abrasion" aria-labelledby="tab-abrasion"><div class="figure"><svg class="fig" viewBox="0 0 320 170" aria-hidden="true" focusable="false"><circle class="free" cx="66" cy="84" r="40"/><path class="o" d="M34 60H98A40 40 0 1 1 34 60Z"/><path class="hot" d="M34 60H98"/><path class="rb" d="M150 132C168 62 250 34 306 58"/><path class="rs" d="M150 132C168 62 250 34 306 58" transform="translate(-4 -9)"/><path class="flat" d="M138.4 129.0L141.4 119.1L145.2 109.7L149.7 100.9L154.8 92.6L160.6 84.8L166.9 77.7L173.7 71.1L180.9 65.1L188.6 59.7L196.5 54.9L204.8 50.6L213.3 47.0L222.0 43.9L230.9 41.5L239.9 39.6L248.9 38.3L258.0 37.7L267.1 37.6L276.1 38.2L285.0 39.4L293.8 41.3L302.4 43.8L310.7 47.0"/><path class="scr" d="M140.9 114.8L151.4 102.0M151.4 94.1L163.9 84.0M165.3 76.4L179.2 69.0M181.8 61.9L196.6 57.1M200.4 50.5L215.6 48.2M220.3 42.3L235.7 42.4M241.2 37.3L256.2 39.7M262.3 35.6L276.7 40.3M283.4 37.1L296.6 44.1"/></svg></div><div><h4>Aşınma</h4><dl><dt>Görünüm</dt><dd>Bir tarafı düz aşınmıştır. Hareketli sızdırmazlıklarda görülür.</dd><dt>Olağan nedenler</dt><dd>Çok pürüzlü ya da yağ tutamayacak kadar pürüzsüz yüzey; yetersiz yağlama; akışkanda kir; fazla ısı.</dd><dt>Ne yapmalı</dt><dd>Yüzey kalitesini düzeltin, yağlamayı iyileştirin, akışkanı filtreleyin veya aşınmaya daha dayanıklı bir karışım kullanın.</dd></dl></div></div>
+<div class="fail-panel" role="tabpanel" id="fail-decompression" aria-labelledby="tab-decompression"><div class="figure"><svg class="fig" viewBox="0 0 320 170" aria-hidden="true" focusable="false"><circle class="o" cx="66" cy="84" r="40"/><path class="cut" d="M46 78q14-10 26 2M62 98q16 6 26-6M50 100q6 6 12 4M72 64q8 0 12 8"/><path class="rb" d="M150 132C168 62 250 34 306 58"/><path class="rs" d="M150 132C168 62 250 34 306 58" transform="translate(-4 -9)"/><g class="blis"><circle cx="164" cy="98" r="6"/><circle cx="186" cy="78" r="4"/><circle cx="196" cy="64" r="7"/><circle cx="222" cy="58" r="4"/><circle cx="240" cy="47" r="6"/><circle cx="268" cy="52" r="5"/><circle cx="288" cy="46" r="4"/></g></svg></div><div><h4>Ani basınç düşmesi hasarı</h4><dl><dt>Görünüm</dt><dd>Yüzeyde kabarcıklar, çukurlar veya küçük yarıklar, bazen içeride çatlaklar.</dd><dt>Olağan nedenler</dt><dd>Yüksek basınçlı gaz kauçuğa işler ve basınç hızla düşünce genleşir. Yaklaşık 28 bar (400 psi) altında nadirdir.</dd><dt>Ne yapmalı</dt><dd>Basıncı daha yavaş boşaltın, ani basınç düşmesine dayanıklı bir karışım seçin veya daha küçük bir kesit kullanın.</dd></dl></div></div>
+<div class="fail-panel" role="tabpanel" id="fail-installation" aria-labelledby="tab-installation"><div class="figure"><svg class="fig" viewBox="0 0 320 170" aria-hidden="true" focusable="false"><path class="o" d="M66 44A40 40 0 1 1 31 65L58 82 40 51A40 40 0 0 1 66 44Z"/><path class="hot" d="M31 65L58 82 40 51"/><path class="rb" d="M150 132C168 62 250 34 306 58"/><path class="rs" d="M150 132C168 62 250 34 306 58" transform="translate(-4 -9)"/><path class="gash" d="M196 48l20 26 8-32Z"/><path class="rb2" d="M206 34c6-14 20-16 30-10"/></svg></div><div><h4>Montaj hasarı</h4><dl><dt>Görünüm</dt><dd>Temiz bir kesik, çentik veya soyulmuş ince bir parça.</dd><dt>Olağan nedenler</dt><dd>Yol üzerindeki keskin kenarlar, dişler veya delikler, giriş pahının olmaması, yanlış ölçü ya da bükülmüş veya kuru takılmış halka.</dd><dt>Ne yapmalı</dt><dd>Keskin kenarları kırın, 15–20° giriş pahı verin, dişleri kapatın, yağlayın ve ölçüyü iki kez kontrol edin.</dd></dl></div></div>
+<div class="fail-panel" role="tabpanel" id="fail-ageing" aria-labelledby="tab-ageing"><div class="figure"><svg class="fig" viewBox="0 0 320 170" aria-hidden="true" focusable="false"><circle class="o" cx="66" cy="84" r="40"/><path class="cut" d="M66 44l-3 13 5 8M94 56l-10 8-1 9M106 84l-14-1M94 112l-9-10M66 124l2-14-5-7M38 112l10-9M26 84l13 2M38 56l9 11"/><path class="rb" d="M150 132C168 62 250 34 306 58"/><path class="rs" d="M150 132C168 62 250 34 306 58" transform="translate(-4 -9)"/><path class="cut" d="M136.4 118.3L149.8 119.4M143.1 102.5L162.3 109.0M151.7 88.3L160.9 90.9M161.9 75.7L180.7 89.3M173.5 64.6L184.2 72.7M186.3 55.2L199.6 70.4M200.0 47.4L206.8 54.1M214.3 41.3L224.8 61.9M229.2 36.7L235.2 48.7M244.3 33.8L249.8 53.3M259.7 32.6L262.9 41.6M274.9 33.1L275.6 56.3M290.0 35.3L290.2 48.6M304.7 39.3L300.7 59.1"/></svg></div><div><h4>Isı, ozon ve kimyasal yaşlanma</h4><dl><dt>Görünüm</dt><dd>Kauçuk sert, kırılgan veya yüzeyi çatlaktır.</dd><dt>Olağan nedenler</dt><dd>Karışım için fazla sıcaklık, ozon ve hava koşulları ya da kauçuğa saldıran veya yumuşatıcısını yıkayan akışkan.</dd><dt>Ne yapmalı</dt><dd>Sıcaklığa, akışkana ve ortama uygun bir karışım seçin. Malzeme kütüphanesi iyi bir başlangıçtır.</dd></dl></div></div></section>
+<section class="checklist"><h3>Montajdan önce</h3><ol><li>Tüm keskin kenarları kırın ve çapakları temizleyin.</li><li>Deliklere ve millere 15–20° giriş pahı verin.</li><li>Kanalı, parçaları ve O-ringi temizleyin.</li><li>O-ringin üzerinden geçeceği dişleri kapatın.</li><li>Hem kauçuğa hem akışkana uygun bir yağ kullanın.</li><li>Ölçüyü ve malzemeyi kontrol edin, halkanın bükülmesine izin vermeyin.</li></ol></section></div>
+<p class="learn-source">Herkese açık Parker O-Ring Handbook (ORD 5700) ve ERIKS O-ring Technical Handbook temel alınmıştır. Şekiller şematiktir. Daha seyrek hasarlar için SAE AIR1707’ye bakın.</p><!--/i18n:learn--></section>
+
   <footer class="site-footer">
     <span>© 2026 E. Tozlu</span>
     <a href="https://ehcrea.com" target="_blank" rel="noopener">ehcrea.com</a>
     <a href="https://github.com/ehcrea/o-ring-groove-designer/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
+    <a href="#learn">Öğrenin</a>
     <a href="#about" id="about-link">Hakkında</a>
   </footer>
 
   <dialog class="about" id="about" aria-labelledby="about-title">
     <form method="dialog"><button class="btn btn-icon about-close" title="Kapat" aria-label="Kapat">✕</button></form>
-    <div data-i18n-html="about"><!--i18n:about--><div class="about-head"><img src="../icons/favicon.svg" alt=""><div><h2 id="about-title">O-Ring Kanal Tasarımı</h2><p>Sürüm 1.2 · E. Tozlu</p></div></div>
-<p>O-ring kanallarını (yuvalarını) tasarlamak ve kontrol etmek için ücretsiz, tarayıcı tabanlı bir araç: statik veya dinamik piston ve mil sızdırmazlıkları ile dairesel veya yuvarlatılmış dikdörtgen kanallı yüzey sızdırmazlıkları. En kötü durum toleranslarıyla sıkıştırmayı, kanal doluluğunu, gerilmeyi, ekstrüzyon boşluğunu, sıcaklık ve malzeme sınırlarını kontrol eder. Tüm hesaplamalar tarayıcınızda çalışır.</p>
+    <div data-i18n-html="about"><!--i18n:about--><div class="about-head"><img src="../icons/favicon.svg" alt=""><div><h2 id="about-title">O-Ring Kanal Tasarımı</h2><p>Sürüm 1.3 · E. Tozlu</p></div></div>
+<p>O-ring kanallarını (yuvalarını) tasarlamak ve kontrol etmek için ücretsiz, tarayıcı tabanlı bir araç: statik veya dinamik piston ve mil sızdırmazlıkları, dairesel veya yuvarlatılmış dikdörtgen yüzey ve kırlangıç kuyruğu kanallar ile boss portlar. En kötü durum toleranslarıyla sıkıştırmayı, kanal doluluğunu, gerilmeyi, ekstrüzyon boşluğunu, sıcaklık ve malzeme sınırlarını kontrol eder. Tüm hesaplamalar tarayıcınızda çalışır.</p>
 <p>AS568 ve ISO 3601-1 ölçü serilerini, bir elastomer kütüphanesini ve Parker (O-Ring Handbook ORD 5700) ile ERIKS (O-ring Technical Handbook) firmalarının herkese açık tasarım kılavuzlarına dayanan kanal tablolarını içerir. Bu firmalarla bağlantılı değildir ve onlar tarafından onaylanmamıştır.</p>
 <p>E. Tozlu tarafından yapılmıştır. Daha fazla mühendislik aracı ve proje için <a href="https://ehcrea.com" target="_blank" rel="noopener">ehcrea.com</a>.</p>
 <p><a href="https://github.com/ehcrea/o-ring-groove-designer/blob/main/LICENSE" target="_blank" rel="noopener">MIT Lisansı</a> ile açık kaynaklıdır; kaynak kodu <a href="https://github.com/ehcrea/o-ring-groove-designer" target="_blank" rel="noopener">GitHub</a> üzerindedir.</p>
@@ -411,6 +463,8 @@
 <h3>Sonuçları okumak</h3>
 <ul>
 <li>Etiket <b>UYGUN</b>, <b>Kontrol</b> (uyarılar) veya <b>Sorun</b> (hatalar) gösterir. Her uyarı neyin değişmesi gerektiğini söyler.</li>
+<li>Her çubuk kılavuz bölgesini (yeşil), en kötü durum aralığınızı (mavi) ve nominal değeri (koyu işaret) gösterir. Uyarının yanındaki <b>Neden?</b> açıklamayı açar.</li>
+<li>Yuvanızı montaj öncesinde, takılıyken ve basınç altında görmek için kesitin üstündeki oynat düğmesine basın. Hesaplayıcının altındaki <a href="#learn">Öğrenin</a> bölümü ilkeleri açıklar ve bozulmuş O-ringlerin nasıl göründüğünü gösterir.</li>
 <li><b>Önerilen kanal</b> tasarımınızı kılavuz değerleriyle karşılaştırır; ✓ kılavuz içinde, ! dışında demektir.</li>
 <li>Alttaki kütüphanelerde tüm O-ring ölçüleri, kanal kılavuz tabloları ve malzemeler bulunur. Kullanmak için bir satıra tıklayın.</li>
 <li>ⓘ simgeleri tek tek girdileri açıklar. <b>Bağlantıyı kopyala</b> tüm tasarımı bir bağlantıda saklar; <b>Birim dönüştürücü</b> uzunluk, basınç ve sıcaklık dönüştürür.</li>
@@ -436,12 +490,14 @@
 
   <div class="toast" id="toast" role="status" hidden></div>
 
-  <script src="../js/units.js?v=22"></script>
-  <script src="../js/i18n.js?v=22"></script>
-  <script src="../js/data.js?v=22"></script>
-  <script src="../js/calc.js?v=22"></script>
-  <script src="../js/presets.js?v=22"></script>
-  <script src="../js/drawing.js?v=22"></script>
-  <script src="../js/app.js?v=22"></script>
+  <script src="../js/units.js?v=23"></script>
+  <script src="../js/i18n.js?v=23"></script>
+  <script src="../js/art.js?v=23"></script>
+  <script src="../js/learn.js?v=23"></script>
+  <script src="../js/data.js?v=23"></script>
+  <script src="../js/calc.js?v=23"></script>
+  <script src="../js/presets.js?v=23"></script>
+  <script src="../js/drawing.js?v=23"></script>
+  <script src="../js/app.js?v=23"></script>
 </body>
 </html>

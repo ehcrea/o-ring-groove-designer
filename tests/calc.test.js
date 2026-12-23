@@ -8,6 +8,8 @@ const D = require('../js/data.js');
 const C = require('../js/calc.js');
 const U = require('../js/units.js');
 const I = require('../js/i18n.js');
+const Learn = require('../js/learn.js'); // registers the "learn" text block
+const Art = require('../js/art.js');
 
 let failed = 0;
 function check(name, fn) {
@@ -202,6 +204,22 @@ check('boss seal -906: 13 sizes, stretch on the MS33656 undercut', () => {
   near(r.stretch.nom, 0.481 / 0.468 - 1, 2e-3);
   assert.notStrictEqual(r.status, 'error');
 });
+check('back-up rings take up groove width in the gland fill', () => {
+  const z = size('AS568', '-210');
+  const d = { type: 'piston', ring: z, A: 25.4, B1: 19.76, C: 25.3 };
+  const fillAt = (backups) => {
+    const s = design(Object.assign({ backups }, d));
+    s.G = C.guideline(z.cs, 'staticRadial', { source: 'parker', backups }).Gmid;
+    return C.calc(s).fill.nom;
+  };
+  near(fillAt(1), fillAt(0), 1e-9); near(fillAt(2), fillAt(0), 1e-9);
+});
+check('compression at temperature agrees with the T min / T max results', () => {
+  const s = design({ type: 'face', ring: { id: 50, idTol: 0.4, cs: 3.55, csTol: 0.1 }, Do: 57.1, h: 2.7, G: 4.7, tolH: 0.03, tMin: -20, tMax: 100, swell: 5 });
+  const r = C.calc(s);
+  near(r.squeezeAt(-20).min, r.squeezeCold, 1e-12); near(r.squeezeAt(100).max, r.squeezeHot, 1e-12);
+  assert.ok(r.squeezeAt(60).nom > r.squeezeAt(0).nom);
+});
 check('every application example loads as a passing design', () => {
   const P = require('../js/presets.js');
   const DEF = { Lc: 80, Wc: 50, Rc: 15, Lo: 120, Wo: 80, Ro: 20, Lm: 150, Wm: 100, Rm: 25, angle: 24, tolD: 0.025, tolH: 0.03, tolG: 0.05, medium: 'liquid', pdir: 'internal', motion: 'static', source: 'auto' };
@@ -214,6 +232,7 @@ check('every application example loads as a passing design', () => {
     const r = C.calc(s);
     assert.strictEqual(r.status, 'ok', `${p.id}: ${r.issues.filter((i) => i.level !== 'info').map((i) => i.text).join(' | ')}`);
     assert.ok(keys.has(p.name) && keys.has(p.group), p.id + ' translation');
+    assert.ok(Art.PICTO[p.id], p.id + ' pictogram');
   }
 });
 
@@ -263,6 +282,16 @@ check('static page texts are translated', () => {
   }
   for (const m of body.matchAll(/(?:title|aria-label|placeholder)="([^"]+)"/g)) if (!keys.has(m[1].replace(/&amp;/g, '&'))) missing.push(m[1]);
   assert.deepStrictEqual([...new Set(missing)], []);
+});
+check('Learn section is complete in every language', () => {
+  for (const l of Object.keys(I.LANGS)) {
+    const x = Learn.TEXT[l];
+    assert.ok(x, l);
+    for (const id of Learn.IDEAS) assert.ok(x.idea[id].length === 3 && x.idea[id].every(Boolean) && Art.PRINCIPLE[id], `${l} ${id}`);
+    for (const id of Learn.FAILURES) assert.ok(x.fail[id].length === 5 && x.fail[id].every(Boolean) && Art.FAILURE[id], `${l} ${id}`);
+    assert.deepStrictEqual(Object.keys(x), Object.keys(Learn.TEXT.en));
+    assert.strictEqual(x.check.length, Learn.TEXT.en.check.length);
+  }
 });
 check('about and notes exist in all languages', () => {
   for (const b of Object.values(I.html())) for (const l of ['en', 'de', 'nl', 'tr', 'es']) assert.ok(b[l] && b[l].length > 200, l);

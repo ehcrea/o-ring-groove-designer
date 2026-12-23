@@ -1,6 +1,7 @@
 /*
  * UI controller: form binding, state, rendering of results, libraries,
- * the unit converter, sharing and the about dialog.
+ * the example gallery, the Learn section, the unit converter, sharing and the
+ * dialogs.
  * State values are internal units (mm, bar, °C).
  */
 (function () {
@@ -27,6 +28,7 @@
   let state = JSON.parse(JSON.stringify(DEFAULTS));
   let lastRes = null;
   let lastRing = null; // O-ring in use before switching to a boss port, restored when leaving it
+  let kept = null; // the visitor's own design while a demo from the Learn section is shown
   let guideSrc = null; // groove library source chosen in its card (null = follow the design)
 
   const sizeByCode = (series, code) => Data.SIZES.find((s) => s.series === series && s.code === code);
@@ -390,6 +392,7 @@
     renderHero(res);
     renderIssues(res);
     renderDrawings(res);
+    renderTemp(res);
     renderMetrics(res);
     renderRec(res);
     renderGuideLib(res);
@@ -400,7 +403,7 @@
 
   function renderHero(res) {
     const hv = $('#hero-value'), sub = $('#hero-sub'), side = $('#hero-side'), chip = $('#status-chip');
-    side.textContent = '';
+    if (!res.valid || res.kind === 'boss') for (const el of [side, $('#hero-gauge')]) { el.textContent = ''; delete el.dataset.gauges; }
     $('#hero-label').textContent = t(res.kind === 'boss' ? 'Installed stretch (nominal)' : 'Compression (nominal)');
     if (!res.valid) {
       hv.textContent = '—'; hv.className = 'hero-value'; sub.textContent = '';
@@ -414,11 +417,14 @@
       hv.textContent = fPct(res.stretch.nom);
       sub.textContent = t('Worst case {min} … {max} · on the fitting undercut', { min: fPct(res.stretch.min), max: fPct(res.stretch.max) });
       const b = res.boss;
+      const dl = document.createElement('dl');
+      dl.className = 'hero-facts';
+      side.appendChild(dl);
       for (const [k, v] of [[t('Tube OD'), b.tube + ' in'], [t('Thread'), b.thread], [t('Cone angle'), b.port.Z + '°']]) {
         const d = document.createElement('div');
         const dt = document.createElement('dt'); dt.textContent = k;
         const dd = document.createElement('dd'); dd.textContent = v;
-        d.append(dt, dd); side.appendChild(d);
+        d.append(dt, dd); dl.appendChild(d);
       }
       return;
     }
@@ -428,17 +434,64 @@
     sub.textContent = t('Worst case {min} … {max} · guideline {lo}–{hi} %', {
       min: fPct(sq.min), max: fPct(sq.max), lo: Data.LIMITS.squeeze[res.kind][0], hi: Data.LIMITS.squeeze[res.kind][1],
     });
-    const items = [
-      [t('Gland fill'), fPct(res.fill.nom, 0)],
-      [t(Calc.isAxial(state) ? 'Seat fit' : 'ID stretch'), Calc.isAxial(state) ? faceFit(res) : fPct(res.stretch.nom)],
-      [t(Calc.isAxial(state) ? 'Flange gap' : 'Radial clearance'), fL(res.gapR)],
+    const gauges = gaugeData(res);
+    renderGauges($('#hero-gauge'), gauges.slice(0, 1));
+    renderGauges(side, gauges.slice(1));
+  }
+
+  /** Gauges of the hero card: guideline zone, worst-case range and nominal value on one scale. */
+  function gaugeData(res) {
+    const L = Data.LIMITS, axial = Calc.isAxial(state);
+    const band = L.squeeze[res.kind];
+    const list = [
+      { id: 'squeeze', label: t('Compression'), text: fPct(res.squeeze.nom), scale: [0, res.kind === 'dynamic' ? 30 : 40], zone: band, at: [res.squeeze.min, res.squeeze.nom, res.squeeze.max].map((v) => 100 * v) },
+      { id: 'fill', label: t('Gland fill'), text: fPct(res.fill.nom, 0), scale: [40, 110], zone: [L.fillMin, L.fill.max], at: [res.fill.min, res.fill.nom, res.fill.max].map((v) => 100 * v) },
     ];
-    for (const [k, v] of items) {
-      const d = document.createElement('div');
-      const dt = document.createElement('dt'); dt.textContent = k;
-      const dd = document.createElement('dd'); dd.textContent = v;
-      d.append(dt, dd); side.appendChild(d);
+    // stretch counts as positive, circumferential compression (or a loose ring) as negative
+    const g = res.geom;
+    const signed = (f) => 100 * (f.s - f.c - (f.loose || 0));
+    const fit = [signed(g.fitLo), signed(g.fitNom), signed(g.fitHi)].sort((a, b) => a - b);
+    const nom = signed(g.fitNom);
+    if (axial) list.push({ id: 'fit', label: t('Seat fit'), text: faceFit(res), scale: [-6, 6], zone: [-L.circCompressionMax, L.stretchFaceMax], at: [fit[0], nom, fit[2]] });
+    else list.push({ id: 'fit', label: t(state.type === 'rod' && nom < 0 ? 'Circumferential compression' : 'ID stretch'), text: fPct(Math.abs(nom) / 100), scale: [-4, 8], zone: [state.type === 'rod' ? -L.circCompressionMax : 0, L.stretchMax], at: [fit[0], nom, fit[2]] });
+    if (!axial && res.Emax) {
+      const m = 50 * res.Emax; // radial limit in 1/100 mm
+      list.push({ id: 'gap', label: t('Radial clearance'), text: fL(res.gapR), scale: [0, 2 * m], zone: [0, m], at: [100 * res.gapR, 100 * res.gapR, 100 * res.gapRMax], unit: (v) => U.fmtNumber(U.toDisplay('length', v / 100), U.system === 'IMP' ? 4 : 3) });
     }
+    return list;
+  }
+
+  function renderGauges(box, list) {
+    // keep the elements between renders, so changes move instead of jumping
+    const ids = list.map((g) => g.id).join();
+    if (box.dataset.gauges !== ids) {
+      box.textContent = '';
+      box.dataset.gauges = ids;
+      for (const g of list) {
+        const d = document.createElement('div');
+        d.className = 'gauge';
+        d.innerHTML = '<div class="g-head"><span class="g-label"></span><b class="g-text"></b></div><div class="g-track"><i class="g-zone"></i><i class="g-range"></i><i class="g-nom"></i></div><div class="g-ticks"><span></span><span></span></div>';
+        box.appendChild(d);
+      }
+    }
+    list.forEach((g, i) => {
+      const d = box.children[i], q = (c) => d.querySelector(c);
+      const pos = (v) => Math.max(0, Math.min(100, 100 * (v - g.scale[0]) / (g.scale[1] - g.scale[0])));
+      const span = (el, a, b) => { el.style.left = pos(a) + '%'; el.style.width = Math.max(0, pos(b) - pos(a)) + '%'; };
+      q('.g-label').textContent = g.label;
+      q('.g-text').textContent = g.text;
+      span(q('.g-zone'), g.zone[0], g.zone[1]);
+      span(q('.g-range'), g.at[0], g.at[2]);
+      q('.g-nom').style.left = pos(g.at[1]) + '%';
+      const out = g.at[1] < g.zone[0] - 1e-9 || g.at[1] > g.zone[1] + 1e-9;
+      d.classList.toggle('out', out);
+      const unit = g.unit || ((v) => I18N.pct(v));
+      d.querySelectorAll('.g-ticks span').forEach((el, j) => {
+        el.textContent = unit(g.zone[j]);
+        el.style.left = pos(g.zone[j]) + '%';
+        el.hidden = pos(g.zone[j]) <= 0;
+      });
+    });
   }
 
   /** Face seals: describe how the ring seats on the primary groove wall. */
@@ -463,16 +516,101 @@
       const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = t(tags[i.level]);
       const tx = document.createElement('span'); tx.textContent = t(i.text, localParams(i.params));
       d.append(tag, tx);
+      const topic = topicOf(i.text);
+      if (topic) {
+        const why = document.createElement('a');
+        why.className = 'why'; why.href = '#learn-' + topic; why.textContent = t('Why?');
+        d.appendChild(why);
+      }
       box.appendChild(d);
     }
   }
 
+  /** The Learn topic that explains a design check (matched on its English text). */
+  function topicOf(text) {
+    for (const [re, topic] of [
+      [/fill|does not fit|Groove width is smaller/, 'fill'], [/temperature|swell|Shrinkage/i, 'heat'],
+      [/stretch|loose|larger than the groove|centreline is up to/, 'stretch'],
+      [/clearance|gap|Pressure|back-up|extru/i, 'gap'], [/compression|squeeze/i, 'squeeze'],
+    ]) if (re.test(text)) return topic;
+    return null;
+  }
+
+  // ---------- Drawings ----------
+  let player = null;
+  // start open when the sequence is going to play by itself, otherwise at the final stage
+  const autoplay = !Drawing.reducedMotion() && 'IntersectionObserver' in window;
+  let stage = autoplay ? 0 : 2, sequence = 0;
+
+  function goStage(n, dur = 900) {
+    stage = n;
+    if (player) player.go(n, dur);
+    setSeg('#stage', 'stage', String(n));
+    if (lastRes) renderCaption(lastRes);
+  }
+
+  /** Play the three stages one after the other. */
+  function playStages() {
+    clearTimeout(sequence);
+    if (Drawing.reducedMotion()) return goStage(2);
+    goStage(0, stage ? 500 : 0);
+    sequence = setTimeout(() => {
+      goStage(1, 1100);
+      sequence = setTimeout(() => goStage(2, 1100), 2200);
+    }, 1300);
+  }
+
+  /** True if rubber is likely to be pushed into the clearance gap. */
+  function extrudes(res) {
+    const s = state, p = s.pressure || 0;
+    if (Calc.isAxial(s) || s.backups || res.Emax === undefined) return false;
+    const L = Data.LIMITS.pressureNoBackup;
+    return p > (res.kind === 'dynamic' ? L.dynamic : L.static) || (p > 30 && 2 * res.gapRMax > res.Emax * 1.0001);
+  }
+
+  function renderCaption(res) {
+    const el = $('#stage-caption');
+    if (!res.valid || res.kind === 'boss') { el.textContent = ''; return; }
+    const d = res.csE.nom - res.L.nom, v = { cs: fL(res.csE.nom), L: fL(res.L.nom), d: fL(Math.abs(d)), sq: fPct(res.squeeze.nom), p: fP(state.pressure || 0) };
+    let text;
+    if (stage === 0) {
+      text = d > 0 ? t('The O-ring is {cs} thick, the gland only {L} deep. The difference of {d} gets squeezed.', v)
+        : t('The gland is {L} deep, deeper than the {cs} O-ring: closing it squeezes nothing.', v);
+    } else if (stage === 1) {
+      text = d > 0 ? t('Closing the gland squeezes the O-ring by {sq}. It flattens and presses on both surfaces, which seals even without fluid pressure.', v)
+        : t('No squeeze, no contact: at low pressure nothing seals.');
+    } else if (d <= 0) text = t('Without squeeze, the fluid can slip past before the O-ring seats.');
+    else if (extrudes(res)) text = t('At {p}, this gap is too large: rubber is pushed into it and gets cut off (extrusion).', v);
+    else if (state.backups && !Calc.isAxial(state)) text = t('At {p}, the back-up ring closes the gap, so the rubber cannot escape.', v);
+    else text = t('At {p}, the fluid pushes the O-ring against the far wall. Its pressure adds to the contact pressure, so the seal tightens itself.', v);
+    el.textContent = text;
+  }
+
+  function renderTemp(res) {
+    const card = $('#temp-card');
+    card.hidden = !res.valid || res.kind === 'boss';
+    if (card.hidden) return;
+    const s = state, m = res.mat;
+    const lo = Math.min(s.tMin, m.tMin), hi = Math.max(s.tMax, m.tMax), pad = Math.max(5, (hi - lo) * 0.07);
+    Drawing.tempChart($('#temp-chart'), {
+      x: [lo - pad, hi + pad], at: res.squeezeAt, band: Data.LIMITS.squeeze[res.kind],
+      use: [s.tMin, s.tMax], rated: [m.tMin, m.tMax], fT, fP: (v, d = 0) => fPct(v, d),
+      labels: {
+        title: t('Compression across the temperature range'), guideline: t('guideline'), unrated: t('outside rating'),
+        max: t('worst case max.'), nom: t('nominal'), min: t('worst case min.'),
+      },
+    });
+    $('#temp-note').textContent = t('Shaded: worst-case range, line: nominal. Rubber expansion and swell of {m}; the metal is assumed not to move. Your range is {a} to {b}.', { m: m.id, a: fT(s.tMin), b: fT(s.tMax) });
+  }
+
   function renderDrawings(res) {
     const s = state;
-    if (!res.valid) { $('#section').textContent = ''; $('#plan').textContent = ''; return; }
-    $('#plan-card').hidden = s.type === 'boss';
-    $('.legend-key').hidden = s.type === 'boss';
-    if (s.type === 'boss') {
+    if (!player) player = Drawing.player($('#section'));
+    if (!res.valid) { player.clear(); $('#plan').textContent = ''; $('#stage-caption').textContent = ''; return; }
+    const boss = s.type === 'boss';
+    for (const id of ['#plan-card', '#stages', '#section-legend', '#stage-caption']) $(id).hidden = boss;
+    if (boss) {
+      player.clear();
       Drawing.boss($('#section'), {
         labels: { title: t('Boss port'), port: t('Port (boss)'), fitting: t('Fitting'), oring: 'O-ring', cone: t('cone {z}°', { z: res.boss.port.Z }) },
         thread: res.boss.thread,
@@ -489,16 +627,20 @@
     const pressureFrom = s.type === 'face' ? (s.pdir === 'external' ? 'right' : 'left') : 'left';
     const csEff = res.csE.nom;
     const area = Math.PI / 4 * s.ring.cs * s.ring.cs * (res.stretch.nom > 0 ? 1 / (1 + res.stretch.nom) : 1 + res.circ.nom);
-    Drawing.section($('#section'), {
+    const bu = Data.ERIKS_MM.backup.reduce((a, b) => (Math.abs(b[0] - s.ring.cs) < Math.abs(a[0] - s.ring.cs) ? b : a));
+    player.set({
       type: s.type, G: s.G, L: res.L.nom, gap: Calc.isAxial(s) ? (s.gap || 0) : Math.max(0, res.gapR), r: s.r,
       cs: s.ring.cs, csEff, area, pressureFrom, axisAbove: s.type === 'rod',
-      undercut: s.type === 'dovetail' ? res.geom.undercut : 0, centred: s.type === 'dovetail',
+      undercut: s.type === 'dovetail' ? res.geom.undercut : 0,
+      backups: res.backupW > 0 ? s.backups : 0, backupT: res.backupW > 0 ? Math.min(res.backupW / s.backups, bu[1]) : 0,
+      pressure: s.pressure || 0, extrude: extrudes(res),
       labels: {
-        title: t('Gland cross-section'), pressure: t('pressure'),
+        title: t('Gland cross-section'), pressure: fP(s.pressure || 0), extrusion: t('extrusion'),
         groovePart: t(names[0]), matingPart: t(names[1]), axis: names[2] ? t(names[2]) : '',
       },
       fmt: fL,
-    });
+    }, stage);
+    renderCaption(res);
 
     // plan view
     let outer, inner, offset;
@@ -518,7 +660,7 @@
       outer = { D: s.A1 }; inner = { D: s.B }; offset = res.L.nom / 2;
     }
     Drawing.plan($('#plan'), {
-      outer, inner, ring: { offset, width: w },
+      outer, inner, ring: { offset, width: w }, pressure: s.type === 'face' ? s.pdir : '',
       labels: { title: t('Groove outline'), outer: s.type === 'piston' ? t('bore') : t('groove') },
       fmt: fL,
     });
@@ -625,7 +767,7 @@
     return tb;
   }
 
-  const range = (a, b) => (Math.abs(a - b) < 1e-9 ? fL(a) : `${fL(a)} … ${fL(b)}`);
+  const range = (a, b) => (Math.abs(a - b) < 1e-9 ? fL(a) : `${U.format('length', a, { noUnit: true })} … ${fL(b)}`);
   const sourceName = (src) => (src === 'parker' ? 'Parker ORD 5700' : 'ERIKS');
 
   function renderRec(res) {
@@ -645,7 +787,7 @@
       { cells: [t('Gland depth L'), range(g.L[0], g.L[1]), fL(res.L.nom), ok(res.L.nom, g.L[0], g.L[1])] },
       { cells: [t(s.type === 'dovetail' ? 'Width at the opening' : 'Groove width G') + (s.type === 'face' ? ` (${t(s.medium === 'gas' ? 'gas / vacuum' : 'liquids')})` : s.backups ? ` (${t('{n} back-up', { n: s.backups })})` : ''), range(g.G[0], g.G[1]), fL(s.G), ok(s.G, g.G[0], g.G[1])] },
       { cells: [t('Groove bottom radius'), range(g.R[0], g.R[1]), fL(s.r), ok(s.r, g.R[0] * 0.999, g.R[1])] },
-      { cells: [t('Compression'), `${U.fmtNumber(g.sq[0], 0)}–${U.fmtNumber(g.sq[1], 0)} %`, `${fPct(res.squeeze.min)} … ${fPct(res.squeeze.max)}`, ok(res.squeeze.nom * 100, g.sq[0], g.sq[1])] },
+      { cells: [t('Compression'), I18N.pct(`${U.fmtNumber(g.sq[0], 0)}–${U.fmtNumber(g.sq[1], 0)}`), fPct(res.squeeze.nom), ok(res.squeeze.nom * 100, g.sq[0], g.sq[1])] },
     ];
     if (s.type === 'dovetail') {
       rows.push({ cells: [t('Undercut angle'), g.angle + '°', U.fmtNumber(s.angle, 1) + '°', Math.abs(s.angle - g.angle) <= 1 ? '✓' : '!'] });
@@ -846,13 +988,144 @@
   function applyPreset(id) {
     const p = PRESETS.find((x) => x.id === id);
     if (!p) return;
+    endDemo();
     state = Object.assign(JSON.parse(JSON.stringify(DEFAULTS)), JSON.parse(JSON.stringify(p.state)), { ring: null });
     selectSize(p.state.series, p.state.size, true);
     ensureHardware(true);
-    $('#cs-filter').value = '';
-    fillCsFilter(); fillSizes();
-    render();
+    refresh();
     toast(t('Loaded example: {name}', { name: t(p.name) }));
+  }
+
+  /** Gallery above the calculator: the same examples as the toolbar menu, as pictures. */
+  function fillGallery() {
+    const box = $('#examples-list');
+    box.textContent = '';
+    for (const p of PRESETS) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'example'; b.dataset.preset = p.id;
+      b.innerHTML = Art.PICTO[p.id];
+      const n = document.createElement('span'); n.textContent = t(p.name);
+      b.appendChild(n);
+      box.appendChild(b);
+    }
+  }
+
+  function showGallery(on) {
+    $('#examples-list').hidden = !on;
+    const b = $('#examples-toggle');
+    b.textContent = t(on ? 'Hide examples' : 'Show examples');
+    b.setAttribute('aria-expanded', String(on));
+  }
+
+  function bindGallery() {
+    let on = true;
+    try { on = localStorage.getItem('oring.examples') !== 'off'; } catch (e) { /* storage unavailable */ }
+    if (/#d=/.test(location.hash)) on = false; // opened from a shared design: that comes first
+    fillGallery();
+    showGallery(on);
+    $('#examples-toggle').addEventListener('click', () => {
+      on = !on;
+      showGallery(on);
+      try { localStorage.setItem('oring.examples', on ? 'on' : 'off'); } catch (e) { /* storage unavailable */ }
+    });
+    $('#examples-list').addEventListener('click', (e) => {
+      const b = e.target.closest('.example');
+      if (!b) return;
+      applyPreset(b.dataset.preset);
+      if (matchMedia('(max-width: 1000px)').matches) scrollTo($('#hero'));
+      playStages();
+    });
+  }
+
+  const scrollTo = (el) => el.scrollIntoView({ behavior: Drawing.reducedMotion() ? 'auto' : 'smooth', block: 'start' });
+
+  // ---------- Learn section ----------
+  /** Small designs that show one principle going wrong (starting from the default piston seal). */
+  const DEMOS = {
+    squeeze: { set: { A: 33.7, C: 33.61 }, play: true },
+    fill: { set: { G: 3.7 }, play: true },
+    stretch: { size: '23.6 × 3.55', play: true },
+    gap: { set: { C: 31.4, pressure: 250 }, play: true },
+    heat: { set: { tMax: 120, swell: 25 }, to: '#temp-card' },
+  };
+
+  function runDemo(id, name) {
+    if (id === 'pressure') { scrollTo($('#section-card')); playStages(); return; }
+    const d = DEMOS[id];
+    if (!kept) kept = JSON.stringify(state);
+    state = Object.assign(JSON.parse(JSON.stringify(DEFAULTS)), { ring: null });
+    selectSize(state.series, state.size, true);
+    ensureHardware(true);
+    if (d.size) selectSize(state.series, d.size, true);
+    Object.assign(state, d.set || {});
+    refresh();
+    showDemoBar(name);
+    scrollTo($(d.to || '#hero'));
+    if (d.play) playStages();
+  }
+
+  function refresh() { $('#cs-filter').value = ''; $('#material').value = state.material; fillCsFilter(); fillSizes(); render(); }
+
+  function showDemoBar(name) {
+    const bar = $('#demo-bar');
+    bar.textContent = '';
+    bar.hidden = !name;
+    if (!name) return;
+    const tx = document.createElement('span'); tx.textContent = name;
+    const back = document.createElement('button');
+    back.type = 'button'; back.className = 'btn btn-primary'; back.textContent = t('Back to my design');
+    back.addEventListener('click', () => { state = JSON.parse(kept); endDemo(); refresh(); toast(t('Your design is back')); });
+    bar.append(tx, back);
+  }
+  function endDemo() { kept = null; showDemoBar(''); }
+
+  function bindLearn() {
+    const box = $('#learn');
+    box.classList.add('js');
+    const tabs = Array.from(box.querySelectorAll('[role="tab"]'));
+    const pick = (tab, focus) => {
+      for (const b of tabs) {
+        const on = b === tab;
+        b.setAttribute('aria-selected', String(on));
+        b.tabIndex = on ? 0 : -1;
+        box.querySelector('#' + b.getAttribute('aria-controls')).hidden = !on;
+      }
+      if (focus) tab.focus();
+    };
+    pick(tabs[0]);
+    for (const b of tabs) {
+      b.addEventListener('click', () => pick(b));
+      b.addEventListener('keydown', (e) => {
+        const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+        if (!step) return;
+        e.preventDefault();
+        pick(tabs[(tabs.indexOf(b) + step + tabs.length) % tabs.length], true);
+      });
+    }
+    for (const b of box.querySelectorAll('[data-demo]')) b.addEventListener('click', () => runDemo(b.dataset.demo, b.closest('.idea').querySelector('h4').textContent));
+    // figures move only while they are on screen
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((list) => { for (const e of list) e.target.classList.toggle('play', e.isIntersecting); }, { threshold: 0.4 });
+      for (const f of box.querySelectorAll('[data-fig]')) io.observe(f);
+    }
+  }
+
+  function bindStages() {
+    $('#stage').addEventListener('click', (e) => {
+      const b = e.target.closest('button[role="radio"]');
+      if (b) { clearTimeout(sequence); goStage(Number(b.dataset.stage)); }
+    });
+    $('#play').addEventListener('click', playStages);
+    window.addEventListener('beforeprint', () => { clearTimeout(sequence); goStage(2, 0); });
+    // show the sequence once, when the drawing first comes into view
+    setSeg('#stage', 'stage', String(stage));
+    if (!autoplay) return;
+    const io = new IntersectionObserver((list) => {
+      if (!list.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      playStages();
+    }, { threshold: 0.35 });
+    io.observe($('#section-card'));
   }
 
   // ---------- Toolbar, dialogs ----------
@@ -868,14 +1141,14 @@
 
     const help = $('#help');
     $('#help-open').addEventListener('click', () => { if (!help.open) help.showModal(); });
-    help.addEventListener('click', (e) => { if (e.target === help) help.close(); });
+    help.addEventListener('click', (e) => { if (e.target === help || e.target.closest('a[href="#learn"]')) help.close(); });
     window.addEventListener('hashchange', () => { if (location.hash === '#help' && !help.open) help.showModal(); });
     if (location.hash === '#help') help.showModal();
 
     const langSel = $('#lang');
     for (const [k, v] of Object.entries(I18N.LANGS)) langSel.appendChild(new Option(v.name, k));
     langSel.value = I18N.lang;
-    langSel.addEventListener('change', () => { if (I18N.goToLang(langSel.value)) return; I18N.setLang(langSel.value); fillMaterials(); fillPresets(); fillCsFilter(); fillSizes(); render(); renderConverter(); });
+    langSel.addEventListener('change', () => { if (I18N.goToLang(langSel.value)) return; I18N.setLang(langSel.value); fillMaterials(); fillPresets(); fillGallery(); showGallery(!$('#examples-list').hidden); bindLearn(); fillCsFilter(); fillSizes(); render(); renderConverter(); });
 
     $('#units').addEventListener('click', (e) => {
       const b = e.target.closest('button[role="radio"]');
@@ -1013,7 +1286,17 @@
     fillSizes();
     bindForm();
     bindToolbar();
+    bindGallery();
+    bindLearn();
     render();
+    // jumps stop below the sticky header, which takes two rows in some languages
+    const clearHeader = () => {
+      const bar = $('.topbar');
+      document.documentElement.style.scrollPaddingTop = (getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight + 14 : 12) + 'px';
+    };
+    clearHeader();
+    window.addEventListener('resize', clearHeader);
+    bindStages();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

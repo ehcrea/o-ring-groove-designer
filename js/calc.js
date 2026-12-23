@@ -314,7 +314,11 @@
     const csMin = r.cs - (r.csTol || 0), csMax = r.cs + (r.csTol || 0);
     const Lmin = g.L - g.Ltol;
     const LmaxEcc = g.L + g.Ltol + (s.ecc && !isAxial(s) ? g.gapRMax : 0);
-    const Gmin = s.G - (s.tolG || 0), Gmax = s.G + (s.tolG || 0);
+    // back-up rings take up part of the groove: the tables widen the groove by exactly their thickness
+    const backupW = !isAxial(s) && s.backups
+      ? guide.Gmid - guideline(r.cs, kind, { source: guide.source, backups: 0, medium: s.medium, csTol: r.csTol }).Gmid : 0;
+    const Groom = s.G - backupW; // width left for the O-ring
+    const Gmin = Groom - (s.tolG || 0), Gmax = Groom + (s.tolG || 0);
 
     const { s: sN, c: cN } = g.fitNom;
     const { s: sH, c: cH } = g.fitHi;
@@ -332,6 +336,12 @@
     const lin = (T) => 1 + mat.cte * (T - 20);
     const swellLin = Math.cbrt(1 + (s.swell || 0) / 100);
     const tMin = s.tMin !== undefined ? s.tMin : 20, tMax = s.tMax !== undefined ? s.tMax : 20;
+    /** Compression at temperature T (fractions): worst-case minimum, nominal and worst-case maximum. */
+    const squeezeAt = (T) => {
+      const f = lin(T) * swellLin;
+      const q = (cs, L) => 1 - L / (cs * f);
+      return { min: q(csE.min, LmaxEcc), nom: q(csE.nom, g.L), max: q(csE.max, Lmin) };
+    };
     const squeezeCold = (csE.min * lin(tMin) * swellLin - LmaxEcc) / (csE.min * lin(tMin) * swellLin);
     const squeezeHot = (csE.max * lin(tMax) * swellLin - Lmin) / (csE.max * lin(tMax) * swellLin);
 
@@ -342,14 +352,14 @@
     const dove = s.type === 'dovetail' ? s.h * s.h * Math.tan((s.angle || 0) * PI / 180) : 0;
     const gArea = (L, G) => Math.max(1e-9, L * G + dove - corner);
     const fill = {
-      nom: ringArea(r.cs, sN, cN) / gArea(g.L, s.G),
+      nom: ringArea(r.cs, sN, cN) / gArea(g.L, Groom),
       min: ringArea(csMin, sH, cH) / gArea(g.L + g.Ltol, Gmax),
       max: ringArea(csMax, sL, cL) / gArea(Lmin, Gmin),
     };
     fill.hot = fill.max * (1 + (s.swell || 0) / 100) * Math.pow(lin(tMax), 3);
 
     const ringVolume = PI * PI / 4 * r.cs * r.cs * (r.id + r.cs);
-    const glandVolume = gArea(g.L, s.G) * g.length;
+    const glandVolume = gArea(g.L, Groom) * g.length;
 
     // extrusion gap: recommended max. diametral clearance, halved for silicones
     const Emax = guide.E !== undefined ? guide.E * (mat.lowStrength ? 0.5 : 1) : undefined;
@@ -357,7 +367,7 @@
     const res = {
       kind, mat, guide, geom: g, valid: true, issues,
       L: { nom: g.L, min: Lmin, max: g.L + g.Ltol },
-      squeeze, squeezeAbs, squeezeCold, squeezeHot, csE, fill,
+      squeeze, squeezeAbs, squeezeCold, squeezeHot, squeezeAt, csE, fill, backupW,
       stretch: { nom: sN, min: sL, max: sH },
       circ: { nom: cN, min: cL, max: cH },
       loose: g.fitNom.loose || 0,
@@ -407,7 +417,7 @@
     if (f.max < 1 && f.hot >= 1) add('error', 'At {t} with {sw} % volume swell the O-ring overfills the gland ({v} %).', { v: pct(f.hot, 0), t: fmtT(s.tMax), sw: s.swell || 0 });
     else if (f.max < 1 && 100 * f.hot > L.fill.worstMax && 100 * f.max <= L.fill.worstMax) add('warn', 'At {t} with {sw} % volume swell the gland fill reaches {v} %.', { v: pct(f.hot, 0), t: fmtT(s.tMax), sw: s.swell || 0 });
     if (100 * f.nom < L.fillMin) add('info', 'Gland fill {v} % is low (typical 60–85 %, optimum 75 %). The O-ring can move and roll in the groove; check if a narrower groove is possible.', { v: pct(f.nom, 0) });
-    if (s.type !== 'dovetail' && s.G - (s.tolG || 0) < s.ring.cs + (s.ring.csTol || 0)) add('warn', 'Groove width is smaller than the O-ring cross-section: the ring is squeezed sideways during installation.');
+    if (s.type !== 'dovetail' && s.G - (res.backupW || 0) - (s.tolG || 0) < s.ring.cs + (s.ring.csTol || 0)) add('warn', 'Groove width is smaller than the O-ring cross-section: the ring is squeezed sideways during installation.');
 
     // stretch / circumferential fit
     const st = res.stretch, ci = res.circ;
