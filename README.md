@@ -1,6 +1,6 @@
 # O-Ring Groove Designer
 
-**Live:** https://ehcrea.github.io/o-ring-groove-designer/
+**Live:** https://tools.ehcrea.com/o-ring-groove-designer/
 
 A browser-based tool for designing and checking **O-ring grooves (glands)**. Pick a seal type, a standard or custom O-ring and the hardware dimensions, and it checks:
 

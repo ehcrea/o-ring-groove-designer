@@ -4,7 +4,7 @@ const I18N = require('../js/i18n.js');
 require('../js/learn.js'); // registers the "learn" text block
 
 module.exports = {
-  base: 'https://ehcrea.github.io/o-ring-groove-designer/',
+  base: 'https://tools.ehcrea.com/o-ring-groove-designer/',
   repo: 'https://github.com/ehcrea/o-ring-groove-designer',
   name: 'O-Ring Groove Designer',
   ogImage: 'icons/og-image.png',

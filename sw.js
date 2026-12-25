@@ -10,7 +10,7 @@
  *   the cache.
  */
 'use strict';
-const CACHE = "o-ring-groove-designer-f6a7aad95033";
+const CACHE = "o-ring-groove-designer-bd7e90553e16";
 const PREFIX = "o-ring-groove-designer-";
 const FILES = [
   "css/style.css",
