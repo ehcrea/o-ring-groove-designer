@@ -44,7 +44,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0f1216" media="(prefers-color-scheme: dark)">
-  <link rel="stylesheet" href="../css/style.css?v=23">
+  <link rel="stylesheet" href="../css/style.css?v=24">
+  <link rel="stylesheet" href="../css/suite.css?v=24">
   <script>
     // Apply the saved theme before first paint to avoid a flash.
     try { const t = (localStorage.getItem('ehcrea.theme') || localStorage.getItem('oring.theme')); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) { /* storage unavailable */ }
@@ -63,23 +64,23 @@
       <label class="preset">
         <span class="sr-only">Anwendungsbeispiel</span>
         <select id="preset" aria-label="Anwendungsbeispiel">
-          <option value="">Anwendungsbeispiel laden…</option>
+          <option value="">Beispiel laden…</option>
         </select>
       </label>
       <div class="seg" role="radiogroup" aria-label="Einheitensystem" id="units">
         <button type="button" role="radio" data-units="SI" aria-checked="true">Metrisch</button>
-        <button type="button" role="radio" data-units="IMP" aria-checked="false">Zoll</button>
+        <button type="button" role="radio" data-units="IMP" aria-checked="false">US</button>
       </div>
+      <button data-more type="button" class="btn" id="converter-open" title="Einheitenumrechner öffnen">Einheitenumrechner</button>
+      <button data-more type="button" class="btn" id="share" title="Link zu diesem Entwurf kopieren">Link kopieren</button>
+      <button data-more type="button" class="btn" id="print" title="Diese Seite drucken">Drucken</button>
+      <button type="button" class="btn" id="help-open" title="So verwenden Sie diesen Rechner">Hilfe</button>
+      <button data-more type="button" class="btn" id="about-open" title="Über diesen Rechner">Über</button>
       <label class="lang">
         <span class="sr-only">Sprache</span>
         <select id="lang" aria-label="Sprache"></select>
       </label>
-      <button type="button" class="btn" id="converter-open" title="Einheitenumrechner öffnen">Einheitenumrechner</button>
-      <button type="button" class="btn" id="share" title="Link zu diesem Entwurf kopieren">Link kopieren</button>
-      <button type="button" class="btn" id="print" title="Diese Seite drucken">Drucken</button>
-      <button type="button" class="btn" id="help-open" title="So verwenden Sie diesen Rechner">Hilfe</button>
-      <button type="button" class="btn" id="about-open" title="Über diesen Rechner">Über</button>
-      <button type="button" class="btn btn-icon" id="theme" title="Hell/Dunkel umschalten" aria-label="Design umschalten">
+      <button data-more type="button" class="btn btn-icon" id="theme" title="Hell/Dunkel umschalten" aria-label="Design umschalten">
         <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"></path></svg>
       </button>
     </div>
@@ -421,10 +422,12 @@
 
   <footer class="site-footer">
     <span>© 2026 E. Tozlu</span>
+    <a href="https://tools.ehcrea.com/" data-suite="tools">Weitere Ingenieur-Rechner</a>
     <a href="https://ehcrea.com" target="_blank" rel="noopener">ehcrea.com</a>
-    <a href="https://github.com/ehcrea/o-ring-groove-designer/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
+    <a href="https://github.com/ehcrea/o-ring-groove-designer/blob/main/LICENSE" target="_blank" rel="noopener" data-suite="license">MIT License</a>
     <a href="#learn">Wissen</a>
-    <a href="#about" id="about-link">Über</a>
+    <a href="#help" data-suite="help">Hilfe</a>
+    <a href="#about" id="about-link" data-suite="about">Über</a>
   </footer>
 
   <dialog class="about" id="about" aria-labelledby="about-title">
@@ -432,7 +435,7 @@
     <div data-i18n-html="about"><!--i18n:about--><div class="about-head"><img src="../icons/favicon.svg" alt=""><div><h2 id="about-title">O-Ring-Nutauslegung</h2><p>Version 1.3 · von E. Tozlu</p></div></div>
 <p>Ein kostenloses Browser-Werkzeug zum Auslegen und Prüfen von O-Ring-Nuten (Einbauräumen): Kolben- und Stangendichtungen (statisch oder dynamisch), Flansch- und Schwalbenschwanznuten in Kreis- oder gerundeter Rechteckform sowie Einschraub-Ports. Es prüft die Verpressung mit ungünstigsten Toleranzen, Nutfüllung, Dehnung, Extrusionsspalt, Temperatur- und Werkstoffgrenzen. Alle Berechnungen laufen in Ihrem Browser.</p>
 <p>Enthält die Größenreihen AS568 und ISO 3601-1, eine Elastomer-Bibliothek und Nut-Richtwerttabellen auf Basis der öffentlichen Auslegungsrichtlinien von Parker (O-Ring Handbook ORD 5700) und ERIKS (O-ring Technical Handbook). Keine Verbindung zu oder Empfehlung durch diese Unternehmen.</p>
-<p>Erstellt von E. Tozlu. Weitere Engineering-Werkzeuge und Projekte auf <a href="https://ehcrea.com" target="_blank" rel="noopener">ehcrea.com</a>.</p>
+<p>Erstellt von E. Tozlu. Weitere Engineering-Werkzeuge und Projekte auf <a href="https://tools.ehcrea.com" target="_blank" rel="noopener">tools.ehcrea.com</a> und <a href="https://ehcrea.com" target="_blank" rel="noopener">ehcrea.com</a>.</p>
 <p>Open Source unter der <a href="https://github.com/ehcrea/o-ring-groove-designer/blob/main/LICENSE" target="_blank" rel="noopener">MIT-Lizenz</a>; der Quellcode liegt auf <a href="https://github.com/ehcrea/o-ring-groove-designer" target="_blank" rel="noopener">GitHub</a>.</p>
 <div class="about-social"><span class="about-social-label">Folgen Sie ehcrea.studio</span><a class="social-link" href="https://www.instagram.com/ehcrea.studio" target="_blank" rel="noopener" aria-label="ehcrea.studio auf Instagram (öffnet in neuem Tab)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.3" fill="currentColor"/></svg><span>Instagram</span></a><a class="social-link" href="https://www.facebook.com/ehcrea.studio" target="_blank" rel="noopener" aria-label="ehcrea.studio auf Facebook (öffnet in neuem Tab)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H7.9v3h2.6V21h3z"/></svg><span>Facebook</span></a></div><div class="about-support"><p><strong>Gefällt Ihnen die Nutauslegung?</strong> Sie ist für alle kostenlos, und ich erweitere sie in meiner Freizeit. Wenn sie Ihnen bei einer Dichtungsauslegung Zeit gespart oder beim Lernen geholfen hat, können Sie die Weiterentwicklung auf Patreon unterstützen. Jeder Beitrag, ob groß oder klein, hilft mir, neue technische Werkzeuge zu entwickeln. Vielen Dank!</p><a class="btn-support" href="https://www.patreon.com/ehcrea" target="_blank" rel="noopener"><span aria-hidden="true">♥</span> Auf Patreon unterstützen</a></div>
 <p class="about-meta">Die Ergebnisse sind Auslegungshilfen. Kritische Dichtstellen mit dem Dichtungshersteller und durch Versuche bestätigen.</p><!--/i18n:about--></div>
@@ -441,7 +444,7 @@
   <dialog class="about help" id="help" aria-labelledby="help-title">
     <form method="dialog"><button class="btn btn-icon about-close" title="Schließen" aria-label="Schließen">✕</button></form>
     <div data-i18n-html="help"><!--i18n:help--><h2 id="help-title">So verwenden Sie die O-Ring-Nutauslegung</h2>
-<p>Neu hier? Wählen Sie in der Werkzeugleiste unter <b>Anwendungsbeispiel laden…</b> ein Beispiel, ändern Sie dann einen Wert nach dem anderen und beobachten Sie die Ergebnisse.</p>
+<p>Neu hier? Wählen Sie in der Werkzeugleiste unter <b>Beispiel laden…</b> ein Beispiel, ändern Sie dann einen Wert nach dem anderen und beobachten Sie die Ergebnisse.</p>
 <h3>Vier Schritte</h3>
 <ol>
 <li><b>Anwendung</b>: Dichtungsart wählen. <i>Kolben</i>: Nut im Innenteil, dichtet gegen eine Bohrung. <i>Stange</i>: Nut im Gehäuse, dichtet gegen Stange oder Welle. <i>Flansch</i>: Nut in einer Planfläche unter einem Deckel. <i>Schwalbenschwanz</i>: hinterschnittene Flanschnut, die den O-Ring hält. <i>Einschraub-Port</i>: O-Ring einer Rohrverschraubung mit zylindrischem Gewinde. Dann statische oder dynamische Bewegung, die Druckrichtung (Flanschdichtungen) und die Nutkontur wählen: Kreis oder gerundetes Rechteck.</li>
@@ -490,14 +493,15 @@
 
   <div class="toast" id="toast" role="status" hidden></div>
 
-  <script src="../js/units.js?v=23"></script>
-  <script src="../js/i18n.js?v=23"></script>
-  <script src="../js/art.js?v=23"></script>
-  <script src="../js/learn.js?v=23"></script>
-  <script src="../js/data.js?v=23"></script>
-  <script src="../js/calc.js?v=23"></script>
-  <script src="../js/presets.js?v=23"></script>
-  <script src="../js/drawing.js?v=23"></script>
-  <script src="../js/app.js?v=23"></script>
+  <script src="../js/units.js?v=24"></script>
+  <script src="../js/i18n.js?v=24"></script>
+  <script src="../js/art.js?v=24"></script>
+  <script src="../js/learn.js?v=24"></script>
+  <script src="../js/data.js?v=24"></script>
+  <script src="../js/calc.js?v=24"></script>
+  <script src="../js/presets.js?v=24"></script>
+  <script src="../js/drawing.js?v=24"></script>
+  <script src="../js/app.js?v=24"></script>
+<script src="../js/suite.js?v=24" data-tool="oring"></script>
 </body>
 </html>

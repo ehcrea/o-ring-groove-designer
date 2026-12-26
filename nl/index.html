@@ -44,7 +44,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0f1216" media="(prefers-color-scheme: dark)">
-  <link rel="stylesheet" href="../css/style.css?v=23">
+  <link rel="stylesheet" href="../css/style.css?v=24">
+  <link rel="stylesheet" href="../css/suite.css?v=24">
   <script>
     // Apply the saved theme before first paint to avoid a flash.
     try { const t = (localStorage.getItem('ehcrea.theme') || localStorage.getItem('oring.theme')); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) { /* storage unavailable */ }
@@ -63,23 +64,23 @@
       <label class="preset">
         <span class="sr-only">Toepassingsvoorbeeld</span>
         <select id="preset" aria-label="Toepassingsvoorbeeld">
-          <option value="">Toepassingsvoorbeeld laden…</option>
+          <option value="">Voorbeeld laden…</option>
         </select>
       </label>
       <div class="seg" role="radiogroup" aria-label="Eenhedenstelsel" id="units">
         <button type="button" role="radio" data-units="SI" aria-checked="true">Metrisch</button>
-        <button type="button" role="radio" data-units="IMP" aria-checked="false">Inch</button>
+        <button type="button" role="radio" data-units="IMP" aria-checked="false">VS</button>
       </div>
+      <button data-more type="button" class="btn" id="converter-open" title="Eenhedenomrekenaar openen">Eenhedenomrekenaar</button>
+      <button data-more type="button" class="btn" id="share" title="Link naar dit ontwerp kopiëren">Link kopiëren</button>
+      <button data-more type="button" class="btn" id="print" title="Deze pagina afdrukken">Afdrukken</button>
+      <button type="button" class="btn" id="help-open" title="Zo gebruikt u deze calculator">Help</button>
+      <button data-more type="button" class="btn" id="about-open" title="Over deze calculator">Over</button>
       <label class="lang">
         <span class="sr-only">Taal</span>
         <select id="lang" aria-label="Taal"></select>
       </label>
-      <button type="button" class="btn" id="converter-open" title="Eenhedenomrekenaar openen">Eenhedenomrekenaar</button>
-      <button type="button" class="btn" id="share" title="Link naar dit ontwerp kopiëren">Link kopiëren</button>
-      <button type="button" class="btn" id="print" title="Deze pagina afdrukken">Afdrukken</button>
-      <button type="button" class="btn" id="help-open" title="Zo gebruikt u deze calculator">Help</button>
-      <button type="button" class="btn" id="about-open" title="Over deze calculator">Over</button>
-      <button type="button" class="btn btn-icon" id="theme" title="Licht/donker wisselen" aria-label="Thema wisselen">
+      <button data-more type="button" class="btn btn-icon" id="theme" title="Licht/donker wisselen" aria-label="Thema wisselen">
         <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"></path></svg>
       </button>
     </div>
@@ -421,10 +422,12 @@
 
   <footer class="site-footer">
     <span>© 2026 E. Tozlu</span>
+    <a href="https://tools.ehcrea.com/" data-suite="tools">Meer engineeringtools</a>
     <a href="https://ehcrea.com" target="_blank" rel="noopener">ehcrea.com</a>
-    <a href="https://github.com/ehcrea/o-ring-groove-designer/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
+    <a href="https://github.com/ehcrea/o-ring-groove-designer/blob/main/LICENSE" target="_blank" rel="noopener" data-suite="license">MIT License</a>
     <a href="#learn">Uitleg</a>
-    <a href="#about" id="about-link">Over</a>
+    <a href="#help" data-suite="help">Help</a>
+    <a href="#about" id="about-link" data-suite="about">Over</a>
   </footer>
 
   <dialog class="about" id="about" aria-labelledby="about-title">
@@ -432,7 +435,7 @@
     <div data-i18n-html="about"><!--i18n:about--><div class="about-head"><img src="../icons/favicon.svg" alt=""><div><h2 id="about-title">O-ring-groefontwerp</h2><p>Versie 1.3 · door E. Tozlu</p></div></div>
 <p>Een gratis browsertool voor het ontwerpen en controleren van O-ringgroeven (inbouwruimtes): zuiger- en stangafdichtingen (statisch of dynamisch), vlak- en zwaluwstaartgroeven in ronde of afgerond-rechthoekige vorm, en inschroefpoorten. De tool controleert samendrukking met de ongunstigste toleranties, groefvulling, rek, extrusiespleet, temperatuur- en materiaalgrenzen. Alle berekeningen draaien in uw browser.</p>
 <p>Bevat de maatreeksen AS568 en ISO 3601-1, een elastomeerbibliotheek en groefrichtlijntabellen op basis van de openbare ontwerprichtlijnen van Parker (O-Ring Handbook ORD 5700) en ERIKS (O-ring Technical Handbook). Niet gelieerd aan of goedgekeurd door deze bedrijven.</p>
-<p>Gemaakt door E. Tozlu. Meer engineeringtools en projecten op <a href="https://ehcrea.com" target="_blank" rel="noopener">ehcrea.com</a>.</p>
+<p>Gemaakt door E. Tozlu. Meer engineeringtools en projecten op <a href="https://tools.ehcrea.com" target="_blank" rel="noopener">tools.ehcrea.com</a> en <a href="https://ehcrea.com" target="_blank" rel="noopener">ehcrea.com</a>.</p>
 <p>Open source onder de <a href="https://github.com/ehcrea/o-ring-groove-designer/blob/main/LICENSE" target="_blank" rel="noopener">MIT-licentie</a>; de broncode staat op <a href="https://github.com/ehcrea/o-ring-groove-designer" target="_blank" rel="noopener">GitHub</a>.</p>
 <div class="about-social"><span class="about-social-label">Volg ehcrea.studio</span><a class="social-link" href="https://www.instagram.com/ehcrea.studio" target="_blank" rel="noopener" aria-label="ehcrea.studio op Instagram (opent in nieuw tabblad)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.3" fill="currentColor"/></svg><span>Instagram</span></a><a class="social-link" href="https://www.facebook.com/ehcrea.studio" target="_blank" rel="noopener" aria-label="ehcrea.studio op Facebook (opent in nieuw tabblad)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H7.9v3h2.6V21h3z"/></svg><span>Facebook</span></a></div><div class="about-support"><p><strong>Bevalt het groefontwerp?</strong> Het is gratis voor iedereen en ik voeg in mijn vrije tijd nieuwe functies toe. Heeft het u tijd bespaard bij een afdichtingsontwerp of geholpen bij het leren, dan kunt u de verdere ontwikkeling steunen via Patreon. Elke bijdrage, groot of klein, helpt me nieuwe technische tools te maken. Dank u wel!</p><a class="btn-support" href="https://www.patreon.com/ehcrea" target="_blank" rel="noopener"><span aria-hidden="true">♥</span> Steun mij op Patreon</a></div>
 <p class="about-meta">De resultaten zijn ontwerprichtlijnen. Bevestig kritische afdichtingen met de leverancier en door testen.</p><!--/i18n:about--></div>
@@ -441,7 +444,7 @@
   <dialog class="about help" id="help" aria-labelledby="help-title">
     <form method="dialog"><button class="btn btn-icon about-close" title="Sluiten" aria-label="Sluiten">✕</button></form>
     <div data-i18n-html="help"><!--i18n:help--><h2 id="help-title">Zo gebruikt u het O-ring-groefontwerp</h2>
-<p>Nieuw hier? Kies in de werkbalk een voorbeeld via <b>Toepassingsvoorbeeld laden…</b>, verander dan telkens één waarde en kijk naar de resultaten.</p>
+<p>Nieuw hier? Kies in de werkbalk een voorbeeld via <b>Voorbeeld laden…</b>, verander dan telkens één waarde en kijk naar de resultaten.</p>
 <h3>Vier stappen</h3>
 <ol>
 <li><b>Toepassing</b>: kies het type afdichting. <i>Zuiger</i>: groef in het binnendeel, dicht af tegen een boring. <i>Stang</i>: groef in het huis, dicht af tegen een stang of as. <i>Vlak</i>: groef in een vlak onder een deksel. <i>Zwaluwstaart</i>: ondersneden vlakgroef die de O-ring vasthoudt. <i>Inschroefpoort</i>: O-ring van een buisfitting met cilindrische schroefdraad. Kies daarna statische of dynamische beweging, de drukrichting (vlakafdichtingen) en de groefcontour: cirkel of afgeronde rechthoek.</li>
@@ -490,14 +493,15 @@
 
   <div class="toast" id="toast" role="status" hidden></div>
 
-  <script src="../js/units.js?v=23"></script>
-  <script src="../js/i18n.js?v=23"></script>
-  <script src="../js/art.js?v=23"></script>
-  <script src="../js/learn.js?v=23"></script>
-  <script src="../js/data.js?v=23"></script>
-  <script src="../js/calc.js?v=23"></script>
-  <script src="../js/presets.js?v=23"></script>
-  <script src="../js/drawing.js?v=23"></script>
-  <script src="../js/app.js?v=23"></script>
+  <script src="../js/units.js?v=24"></script>
+  <script src="../js/i18n.js?v=24"></script>
+  <script src="../js/art.js?v=24"></script>
+  <script src="../js/learn.js?v=24"></script>
+  <script src="../js/data.js?v=24"></script>
+  <script src="../js/calc.js?v=24"></script>
+  <script src="../js/presets.js?v=24"></script>
+  <script src="../js/drawing.js?v=24"></script>
+  <script src="../js/app.js?v=24"></script>
+<script src="../js/suite.js?v=24" data-tool="oring"></script>
 </body>
 </html>

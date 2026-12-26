@@ -977,7 +977,7 @@
   function fillPresets() {
     const sel = $('#preset');
     sel.textContent = '';
-    sel.appendChild(new Option(t('Load application example…'), ''));
+    sel.appendChild(new Option(t('Load example…'), ''));
     const groups = {};
     for (const p of PRESETS) {
       if (!groups[p.group]) { groups[p.group] = document.createElement('optgroup'); groups[p.group].label = t(p.group); sel.appendChild(groups[p.group]); }

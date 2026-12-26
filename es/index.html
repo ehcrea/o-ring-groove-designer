@@ -44,7 +44,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0f1216" media="(prefers-color-scheme: dark)">
-  <link rel="stylesheet" href="../css/style.css?v=23">
+  <link rel="stylesheet" href="../css/style.css?v=24">
+  <link rel="stylesheet" href="../css/suite.css?v=24">
   <script>
     // Apply the saved theme before first paint to avoid a flash.
     try { const t = (localStorage.getItem('ehcrea.theme') || localStorage.getItem('oring.theme')); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) { /* storage unavailable */ }
@@ -63,23 +64,23 @@
       <label class="preset">
         <span class="sr-only">Ejemplo de aplicación</span>
         <select id="preset" aria-label="Ejemplo de aplicación">
-          <option value="">Cargar ejemplo de aplicación…</option>
+          <option value="">Cargar ejemplo…</option>
         </select>
       </label>
       <div class="seg" role="radiogroup" aria-label="Sistema de unidades" id="units">
         <button type="button" role="radio" data-units="SI" aria-checked="true">Métrico</button>
-        <button type="button" role="radio" data-units="IMP" aria-checked="false">Pulgadas</button>
+        <button type="button" role="radio" data-units="IMP" aria-checked="false">EE. UU.</button>
       </div>
+      <button data-more type="button" class="btn" id="converter-open" title="Abrir el conversor de unidades">Conversor de unidades</button>
+      <button data-more type="button" class="btn" id="share" title="Copiar un enlace con este diseño">Copiar enlace</button>
+      <button data-more type="button" class="btn" id="print" title="Imprimir esta página">Imprimir</button>
+      <button type="button" class="btn" id="help-open" title="Cómo usar esta calculadora">Ayuda</button>
+      <button data-more type="button" class="btn" id="about-open" title="Acerca de esta calculadora">Acerca de</button>
       <label class="lang">
         <span class="sr-only">Idioma</span>
         <select id="lang" aria-label="Idioma"></select>
       </label>
-      <button type="button" class="btn" id="converter-open" title="Abrir el conversor de unidades">Conversor de unidades</button>
-      <button type="button" class="btn" id="share" title="Copiar un enlace con este diseño">Copiar enlace</button>
-      <button type="button" class="btn" id="print" title="Imprimir esta página">Imprimir</button>
-      <button type="button" class="btn" id="help-open" title="Cómo usar esta calculadora">Ayuda</button>
-      <button type="button" class="btn" id="about-open" title="Acerca de esta calculadora">Acerca de</button>
-      <button type="button" class="btn btn-icon" id="theme" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema">
+      <button data-more type="button" class="btn btn-icon" id="theme" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema">
         <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"></path></svg>
       </button>
     </div>
@@ -421,10 +422,12 @@
 
   <footer class="site-footer">
     <span>© 2026 E. Tozlu</span>
+    <a href="https://tools.ehcrea.com/" data-suite="tools">Más herramientas de ingeniería</a>
     <a href="https://ehcrea.com" target="_blank" rel="noopener">ehcrea.com</a>
-    <a href="https://github.com/ehcrea/o-ring-groove-designer/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
+    <a href="https://github.com/ehcrea/o-ring-groove-designer/blob/main/LICENSE" target="_blank" rel="noopener" data-suite="license">MIT License</a>
     <a href="#learn">Aprender</a>
-    <a href="#about" id="about-link">Acerca de</a>
+    <a href="#help" data-suite="help">Ayuda</a>
+    <a href="#about" id="about-link" data-suite="about">Acerca de</a>
   </footer>
 
   <dialog class="about" id="about" aria-labelledby="about-title">
@@ -432,7 +435,7 @@
     <div data-i18n-html="about"><!--i18n:about--><div class="about-head"><img src="../icons/favicon.svg" alt=""><div><h2 id="about-title">Diseño de ranuras para juntas tóricas</h2><p>Versión 1.3 · de E. Tozlu</p></div></div>
 <p>Una herramienta gratuita en el navegador para diseñar y comprobar ranuras (alojamientos) de juntas tóricas: juntas de pistón y de vástago (estáticas o dinámicas), ranuras frontales y en cola de milano circulares o rectangulares redondeadas, y puertos roscados. Comprueba la compresión con las tolerancias más desfavorables, el llenado de la ranura, el estiramiento, la holgura de extrusión y los límites de temperatura y material. Todos los cálculos se hacen en su navegador.</p>
 <p>Incluye las series de tamaños AS568 e ISO 3601-1, una biblioteca de elastómeros y tablas de ranuras basadas en las guías de diseño públicas de Parker (O-Ring Handbook ORD 5700) y ERIKS (O-ring Technical Handbook). Sin relación ni respaldo de estas empresas.</p>
-<p>Creado por E. Tozlu. Más herramientas y proyectos de ingeniería en <a href="https://ehcrea.com" target="_blank" rel="noopener">ehcrea.com</a>.</p>
+<p>Creado por E. Tozlu. Más herramientas y proyectos de ingeniería en <a href="https://tools.ehcrea.com" target="_blank" rel="noopener">tools.ehcrea.com</a> y <a href="https://ehcrea.com" target="_blank" rel="noopener">ehcrea.com</a>.</p>
 <p>Código abierto bajo la <a href="https://github.com/ehcrea/o-ring-groove-designer/blob/main/LICENSE" target="_blank" rel="noopener">licencia MIT</a>; el código fuente está en <a href="https://github.com/ehcrea/o-ring-groove-designer" target="_blank" rel="noopener">GitHub</a>.</p>
 <div class="about-social"><span class="about-social-label">Siga a ehcrea.studio</span><a class="social-link" href="https://www.instagram.com/ehcrea.studio" target="_blank" rel="noopener" aria-label="ehcrea.studio en Instagram (se abre en una pestaña nueva)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.3" fill="currentColor"/></svg><span>Instagram</span></a><a class="social-link" href="https://www.facebook.com/ehcrea.studio" target="_blank" rel="noopener" aria-label="ehcrea.studio en Facebook (se abre en una pestaña nueva)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H7.9v3h2.6V21h3z"/></svg><span>Facebook</span></a></div><div class="about-support"><p><strong>¿Le resulta útil el diseño de ranuras?</strong> Es gratuito para todos y sigo añadiendo funciones en mi tiempo libre. Si le ha ahorrado tiempo en el diseño de una junta o le ha ayudado a aprender, puede apoyar su desarrollo en Patreon. Cada aportación, grande o pequeña, me ayuda a seguir creando nuevas herramientas de ingeniería. ¡Gracias!</p><a class="btn-support" href="https://www.patreon.com/ehcrea" target="_blank" rel="noopener"><span aria-hidden="true">♥</span> Apóyeme en Patreon</a></div>
 <p class="about-meta">Los resultados son una ayuda de diseño. Confirme las juntas críticas con el proveedor y mediante ensayos.</p><!--/i18n:about--></div>
@@ -441,7 +444,7 @@
   <dialog class="about help" id="help" aria-labelledby="help-title">
     <form method="dialog"><button class="btn btn-icon about-close" title="Cerrar" aria-label="Cerrar">✕</button></form>
     <div data-i18n-html="help"><!--i18n:help--><h2 id="help-title">Cómo usar el diseño de ranuras para juntas tóricas</h2>
-<p>¿Es nuevo? Elija un ejemplo en <b>Cargar ejemplo de aplicación…</b> en la barra de herramientas, luego cambie un valor cada vez y observe los resultados.</p>
+<p>¿Es nuevo? Elija un ejemplo en <b>Cargar ejemplo…</b> en la barra de herramientas, luego cambie un valor cada vez y observe los resultados.</p>
 <h3>Cuatro pasos</h3>
 <ol>
 <li><b>Aplicación</b>: elija el tipo de junta. <i>Pistón</i>: ranura en la pieza interior, sella contra un alojamiento. <i>Vástago</i>: ranura en la carcasa, sella contra un vástago o eje. <i>Frontal</i>: ranura en una cara plana bajo una tapa. <i>Cola de milano</i>: ranura frontal destalonada que sujeta la junta. <i>Puerto roscado</i>: junta tórica de un racor de tubo con rosca recta. Después elija movimiento estático o dinámico, la dirección de la presión (juntas frontales) y el contorno de la ranura: círculo o rectángulo redondeado.</li>
@@ -490,14 +493,15 @@
 
   <div class="toast" id="toast" role="status" hidden></div>
 
-  <script src="../js/units.js?v=23"></script>
-  <script src="../js/i18n.js?v=23"></script>
-  <script src="../js/art.js?v=23"></script>
-  <script src="../js/learn.js?v=23"></script>
-  <script src="../js/data.js?v=23"></script>
-  <script src="../js/calc.js?v=23"></script>
-  <script src="../js/presets.js?v=23"></script>
-  <script src="../js/drawing.js?v=23"></script>
-  <script src="../js/app.js?v=23"></script>
+  <script src="../js/units.js?v=24"></script>
+  <script src="../js/i18n.js?v=24"></script>
+  <script src="../js/art.js?v=24"></script>
+  <script src="../js/learn.js?v=24"></script>
+  <script src="../js/data.js?v=24"></script>
+  <script src="../js/calc.js?v=24"></script>
+  <script src="../js/presets.js?v=24"></script>
+  <script src="../js/drawing.js?v=24"></script>
+  <script src="../js/app.js?v=24"></script>
+<script src="../js/suite.js?v=24" data-tool="oring"></script>
 </body>
 </html>

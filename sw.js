@@ -10,10 +10,11 @@
  *   the cache.
  */
 'use strict';
-const CACHE = "o-ring-groove-designer-4f4bd9ac6ac8";
+const CACHE = "o-ring-groove-designer-e6e243e9806a";
 const PREFIX = "o-ring-groove-designer-";
 const FILES = [
   "css/style.css",
+  "css/suite.css",
   "de/",
   "es/",
   "favicon.ico",
@@ -34,6 +35,7 @@ const FILES = [
   "js/i18n.js",
   "js/learn.js",
   "js/presets.js",
+  "js/suite.js",
   "js/units.js",
   "manifest.webmanifest",
   "nl/",
