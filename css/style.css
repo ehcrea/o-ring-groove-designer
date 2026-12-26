@@ -288,7 +288,7 @@ svg .dim-text.strong { fill: var(--text); font-weight: 600; }
 svg .axis { stroke: var(--text-3); stroke-width: 1; stroke-dasharray: 10 3 2 3; }
 svg .press { stroke: var(--hot); stroke-width: 2; fill: none; }
 svg .press-head { fill: var(--hot); }
-svg .press-text { fill: var(--hot); font-size: 11px; font-weight: 700; }
+svg .press-text { fill: color-mix(in srgb, var(--hot) 80%, var(--text)); font-size: 11px; font-weight: 700; }
 
 .badge { font-size: 11px; font-weight: 600; color: var(--accent); background: var(--accent-soft); border-radius: 99px; padding: 2px 8px; }
 table.data td.hl, table.data tr.hl td { background: var(--accent-soft); }
